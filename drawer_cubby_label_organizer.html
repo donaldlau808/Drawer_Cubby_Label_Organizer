@@ -1,0 +1,2808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drawer & Cubby Label Organizer</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       CUSTOM WORKSHOP & REALISTIC STEEL SCOOP-BIN DRAWER STYLES
+       ========================================================================== */
+    :root {
+      --steel-rim-bg: linear-gradient(135deg, #9ca3af 0%, #b8c0ca 28%, #88919b 65%, #a5adb8 100%);
+      --plastic-divider: #a4abb3;
+      --cubby-bg: linear-gradient(180deg, #4b525c 0%, #2a2e35 16%, #1d2025 45%, #16181d 100%);
+      --cubby-bg-filled: linear-gradient(180deg, #525a66 0%, #2e333b 16%, #20242b 45%, #181b21 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.5);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.75);
+    }
+
+    /* Brushed Steel Outer Drawer Frame (modeled on the physical 32-bin steel drawer) */
+    .steel-drawer-frame {
+      background: var(--steel-rim-bg);
+      box-shadow:
+        0 25px 50px -12px rgba(0, 0, 0, 0.65),
+        inset 0 1px 1px rgba(255, 255, 255, 0.65),
+        inset 0 -2px 4px rgba(15, 23, 42, 0.45);
+      border: 1px solid #6b7280;
+      position: relative;
+    }
+
+    /* Corner sheet-metal fold seams matching physical steel tray corners */
+    .steel-corner-seam {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+      opacity: 0.45;
+    }
+    .steel-corner-tl { top: 0; left: 0; border-right: 1px solid #374151; transform: rotate(-45deg); transform-origin: top left; }
+    .steel-corner-bl { bottom: 0; left: 0; border-right: 1px solid #374151; transform: rotate(45deg); transform-origin: bottom left; }
+
+    /* Molded Charcoal Scoop-Bin Insert Grid */
+    .molded-insert-tray {
+      background-color: var(--plastic-divider);
+      padding: 3px;
+      border-radius: 14px;
+      box-shadow:
+        inset 0 2px 5px rgba(0, 0, 0, 0.65),
+        0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    /* Individual Molded Scoop Compartment */
+    .scoop-cubby {
+      background: var(--cubby-bg);
+      position: relative;
+      transition: box-shadow 0.15s ease, transform 0.12s ease, background 0.15s ease;
+      box-shadow:
+        inset 0 6px 8px -4px rgba(255, 255, 255, 0.22),
+        inset 0 -8px 14px rgba(0, 0, 0, 0.65),
+        inset 2px 0 5px rgba(0, 0, 0, 0.45),
+        inset -2px 0 5px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Subtle curved plastic scoop lip highlight at top of each compartment */
+    .scoop-cubby::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 3px;
+      right: 3px;
+      height: 14px;
+      border-radius: 0 0 10px 10px;
+      background: linear-gradient(180deg, rgba(148, 163, 184, 0.28) 0%, rgba(71, 85, 105, 0.08) 70%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .scoop-cubby.is-filled {
+      background: var(--cubby-bg-filled);
+    }
+
+    .scoop-cubby:focus-within {
+      outline: 2px solid #38bdf8;
+      outline-offset: -1px;
+      z-index: 10;
+      box-shadow:
+        0 0 0 3px rgba(56, 189, 248, 0.28),
+        inset 0 6px 8px -4px rgba(255, 255, 255, 0.28),
+        inset 0 -8px 14px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Piano Hinge Segmented Knuckles */
+    .piano-hinge-vertical {
+      background: repeating-linear-gradient(
+        180deg,
+        #cbd5e1 0px,
+        #94a3b8 4px,
+        #475569 5px,
+        #64748b 6px,
+        #e2e8f0 7px,
+        #94a3b8 13px,
+        #334155 14px
+      );
+      box-shadow: inset 1px 0 2px rgba(255,255,255,0.6), inset -1px 0 2px rgba(0,0,0,0.5);
+    }
+
+    .piano-hinge-horizontal {
+      background: repeating-linear-gradient(
+        90deg,
+        #cbd5e1 0px,
+        #94a3b8 4px,
+        #475569 5px,
+        #64748b 6px,
+        #e2e8f0 7px,
+        #94a3b8 13px,
+        #334155 14px
+      );
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.6), inset 0 -1px 2px rgba(0,0,0,0.5);
+    }
+
+    /* Protruding Center Steel Latch Tab */
+    .steel-latch-tab {
+      background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 48%, #64748b 52%, #cbd5e1 100%);
+      border: 1px solid #475569;
+      box-shadow: -2px 3px 6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    /* Search Match Highlight & Jump Pulse */
+    .cubby-search-match {
+      outline: 2.5px solid #fbbf24 !important;
+      outline-offset: -1px;
+      z-index: 12;
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.45) !important;
+    }
+
+    .cubby-search-dim {
+      opacity: 0.38;
+    }
+
+    @keyframes cubbyJumpPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.85); transform: scale(1); }
+      35% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); transform: scale(1.03); }
+      70% { box-shadow: 0 0 0 6px rgba(251, 191, 36, 0.6); transform: scale(1.015); }
+    }
+
+    .cubby-pulse-target {
+      animation: cubbyJumpPulse 1.1s ease-out 2;
+      z-index: 20 !important;
+      outline: 2.5px solid #38bdf8 !important;
+    }
+
+    /* Clean inputs inside cubbies */
+    .cubby-main-input,
+    .cubby-meta-input {
+      background: transparent;
+      border: none;
+      outline: none;
+      width: 100%;
+    }
+    .cubby-main-input {
+      resize: none;
+    }
+
+    /* ==========================================================================
+       DIRECT IN-APP PRINT STYLES (@media print)
+       Strictly fits 1 physical drawer per printed sheet without overflow
+       ========================================================================== */
+    #print-container {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        margin: 0.3in;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      #app-shell,
+      #modal-backdrop,
+      #toast-container,
+      #drop-overlay {
+        display: none !important;
+      }
+
+      #print-container {
+        display: block !important;
+        width: 100% !important;
+      }
+
+      .direct-print-sheet {
+        width: 100%;
+        height: 95vh;
+        max-height: 95vh;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        overflow: hidden;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        color: #0f172a;
+      }
+
+      .direct-print-sheet.has-page-break {
+        page-break-after: always;
+        break-after: page;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-100">
+
+  <!-- ========================================================================
+       DRAG & DROP FILE OVERLAY
+       ======================================================================== -->
+  <div id="drop-overlay" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-6">
+    <div class="max-w-md w-full border-2 border-dashed border-sky-400 rounded-2xl bg-slate-900/90 p-8 text-center shadow-2xl">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+        </svg>
+      </div>
+      <h3 class="text-xl font-bold text-white mb-1">Drop Drawer File to Load</h3>
+      <p class="text-sm text-slate-300">Supports exported printable <code class="text-sky-300 font-mono">.html</code> sheets and <code class="text-sky-300 font-mono">.json</code> backup files.</p>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       CUSTOM MODAL DIALOG (Replaces window.confirm / window.alert)
+       ======================================================================== -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="modal-card" class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
+      <div class="flex items-start gap-3.5">
+        <div id="modal-icon" class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h3 id="modal-title" class="text-lg font-bold text-white">Confirm Action</h3>
+          <p id="modal-message" class="text-sm text-slate-300 mt-1.5 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2.5 mt-6">
+        <button id="modal-cancel-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          Cancel
+        </button>
+        <button id="modal-confirm-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-950/40 transition">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       TOAST NOTIFICATION STACK
+       ======================================================================== -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ========================================================================
+       DIRECT PRINT CONTAINER (Populated dynamically for window.print())
+       ======================================================================== -->
+  <div id="print-container" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       MAIN APPLICATION SHELL
+       ======================================================================== -->
+  <div id="app-shell" class="flex-1 flex flex-col min-h-screen">
+
+    <!-- TOP HEADER BAR -->
+    <header class="bg-slate-900/95 border-b border-slate-800 sticky top-0 z-30 backdrop-blur-md">
+      <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+
+        <!-- Left: Mobile Sidebar Toggle + Brand Identity -->
+        <div class="flex items-center gap-3">
+          <button id="mobile-sidebar-btn" type="button" class="lg:hidden p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700" title="Toggle Drawers List">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <div class="flex items-center gap-2.5">
+            <!-- Custom 4x8 Drawer Icon -->
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-700 to-slate-800 border border-slate-600 p-1.5 flex items-center justify-center shadow-inner relative">
+              <div class="w-full h-full grid grid-cols-2 grid-rows-4 gap-0.5">
+                <span class="bg-sky-400 rounded-[1px]"></span>
+                <span class="bg-slate-500 rounded-[1px]"></span>
+                <span class="bg-slate-500 rounded-[1px]"></span>
+                <span class="bg-amber-400 rounded-[1px]"></span>
+                <span class="bg-slate-500 rounded-[1px]"></span>
+                <span class="bg-slate-500 rounded-[1px]"></span>
+                <span class="bg-emerald-400 rounded-[1px]"></span>
+                <span class="bg-slate-500 rounded-[1px]"></span>
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">CubbyMap</h1>
+                <span id="autosave-indicator" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                  Auto-saved
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-400 hidden sm:block">Steel Scoop-Bin Drawer &amp; Insert Organizer</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center: Global Instant Search Across All Drawers -->
+        <div class="relative flex-1 max-w-md min-w-[200px] order-3 md:order-2 w-full md:w-auto">
+          <div class="relative flex items-center">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              id="global-search-input"
+              type="text"
+               autocomplete="off"
+              placeholder="Search items, sizes, coords across all drawers... (/)"
+              class="w-full pl-9 pr-16 py-1.5 rounded-xl bg-slate-950/90 border border-slate-700/90 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 text-sm text-white placeholder-slate-400 outline-none transition"
+            />
+            <button id="clear-search-btn" type="button" class="hidden absolute right-2 px-1.5 py-0.5 rounded-md text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300">
+              Clear
+            </button>
+          </div>
+
+          <!-- Dropdown Search Results Across All Drawers -->
+          <div id="search-results-dropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl max-h-80 overflow-y-auto z-40 divide-y divide-slate-800"></div>
+        </div>
+
+        <!-- Right: Load, Print & Export Printable HTML Controls -->
+        <div class="flex items-center gap-2 order-2 md:order-3">
+          <!-- Hidden File Input -->
+          <input id="file-upload-input" type="file" accept=".html,.htm,.json" class="hidden" />
+
+          <!-- Load File Button -->
+          <button
+            id="load-file-btn"
+            type="button"
+            title="Load a previously exported printable .html sheet or .json file to edit labels"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>Load File</span>
+          </button>
+
+          <!-- Direct Print Dropdown -->
+          <div class="relative" id="print-menu-wrapper">
+            <button
+              id="direct-print-btn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-slate-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              <span class="hidden sm:inline">Print...</span>
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            <div id="print-dropdown-menu" class="hidden absolute right-0 mt-1.5 w-56 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-1.5 z-40">
+              <button id="print-current-btn" type="button" class="w-full px-3.5 py-2 text-left text-sm text-slate-200 hover:bg-slate-800 flex items-center justify-between">
+                <span>Print Current Drawer</span>
+                <span class="text-[11px] font-mono text-slate-400">1 page</span>
+              </button>
+              <button id="print-all-btn" type="button" class="w-full px-3.5 py-2 text-left text-sm text-slate-200 hover:bg-slate-800 flex items-center justify-between">
+                <span>Print All Drawers</span>
+                <span id="print-all-count-badge" class="text-[11px] font-mono text-sky-400">1 page</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Primary Round-Trip Export Printable File (.html) Button -->
+          <button
+            id="export-html-btn"
+            type="button"
+            title="Download self-contained printable .html sheet (also reloadable back into this editor anytime!)"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 shadow-lg shadow-sky-500/20 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>Export Printable (.html)</span>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- BODY WORKSPACE: LEFT SIDEBAR + MAIN DRAWER EDITOR -->
+    <div class="flex-1 flex max-w-[1600px] w-full mx-auto relative">
+
+      <!-- Mobile Sidebar Backdrop -->
+      <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-950/70 z-30 hidden lg:hidden"></div>
+
+      <!-- LEFT SIDEBAR: MULTI-DRAWER MANAGEMENT -->
+      <aside
+        id="drawer-sidebar"
+        class="fixed lg:static inset-y-0 left-0 z-40 lg:z-10 w-72 sm:w-80 bg-slate-900 border-r border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0"
+      >
+        <!-- Sidebar Top Action -->
+        <div class="p-3.5 border-b border-slate-800 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Drawers</h2>
+            <p id="sidebar-summary-text" class="text-xs text-slate-500 mt-0.5">1 drawer • 0 labeled</p>
+          </div>
+          <button
+            id="add-drawer-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Add Drawer</span>
+          </button>
+        </div>
+
+        <!-- Scrollable Drawers List -->
+        <div id="drawer-list-container" class="flex-1 overflow-y-auto p-2.5 space-y-1.5"></div>
+
+        <!-- Round-Trip Workflow Info Card & Reset Footer -->
+        <div class="p-3 border-t border-slate-800 bg-slate-950/40 space-y-2.5">
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2.5 text-[11px] text-slate-400 leading-relaxed">
+            <span class="text-sky-300 font-semibold">Round-Trip Tip:</span> Your exported <code class="font-mono text-slate-200">.html</code> print file saves all drawers inside itself. Drag &amp; drop or <strong class="text-slate-200">Load File</strong> anytime to update cubbies!
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <button
+              id="export-json-btn"
+              type="button"
+              class="text-xs text-slate-400 hover:text-slate-200 px-2 py-1 rounded-lg hover:bg-slate-800 transition cursor-pointer"
+              title="Download raw JSON data backup"
+            >
+              Backup .json
+            </button>
+            <button
+              id="reset-all-btn"
+              type="button"
+              class="text-xs text-rose-400 hover:text-rose-300 px-2 py-1 rounded-lg hover:bg-rose-500/10 transition cursor-pointer"
+            >
+              Reset / New Set
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN EDITOR PANEL -->
+      <main class="flex-1 min-w-0 flex flex-col bg-slate-950/50">
+
+        <!-- ACTIVE DRAWER METADATA & TOOLBAR -->
+        <div class="bg-slate-900/65 border-b border-slate-800/90 px-4 sm:px-6 py-3.5">
+          <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5">
+
+            <!-- Editable Drawer Name & Location/Subtitle -->
+            <div class="flex-1 min-w-0 space-y-1">
+              <div class="flex items-center gap-2.5">
+                <input
+                  id="active-drawer-name"
+                  type="text"
+                  placeholder="Drawer Name (e.g., Drawer 1)"
+                  class="text-lg sm:text-xl font-bold text-white bg-transparent border-b border-transparent hover:border-slate-700 focus:border-sky-400 outline-none px-1 -ml-1 py-0.5 rounded-sm w-full max-w-md transition"
+                />
+                <span id="active-filled-pill" class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-slate-800 text-sky-300 border border-slate-700">
+                  0 / 32
+                </span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <input
+                  id="active-drawer-subtitle"
+                  type="text"
+                  placeholder="Add cabinet, shelf, or category subtitle (e.g., Cabinet A • Metric Fasteners)..."
+                  class="text-xs sm:text-sm text-slate-300 placeholder-slate-500 bg-transparent border-b border-transparent hover:border-slate-700 focus:border-sky-400 outline-none px-1 py-0.5 rounded-sm w-full max-w-lg transition"
+                />
+              </div>
+            </div>
+
+            <!-- View Mode, 90° Rotation, Custom Grid Size & Drawer Quick Tools -->
+            <div class="flex flex-wrap items-center gap-2">
+
+              <!-- View Mode Switcher: Drawer View vs Print Sheet Preview -->
+              <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800">
+                <button
+                  id="view-mode-drawer-btn"
+                  type="button"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer bg-slate-800 text-white shadow"
+                >
+                  Drawer View
+                </button>
+                <button
+                  id="view-mode-sheet-btn"
+                  type="button"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-400 hover:text-slate-200"
+                >
+                  Print Sheet Preview
+                </button>
+              </div>
+
+              <!-- Physical 90° Rotation Toggle -->
+              <button
+                id="rotate-drawer-btn"
+                type="button"
+                title="Physically rotate drawer 90° while keeping every item in its true compartment relative to Latch and Hinge"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
+              >
+                <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span id="rotate-btn-label">4×8 • Latch Left</span>
+              </button>
+
+              <!-- Grid Dimensions Popover Button -->
+              <div class="relative" id="grid-size-wrapper">
+                <button
+                  id="grid-size-btn"
+                  type="button"
+                  title="Customize columns and rows (1–16)"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
+                >
+                  <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                  </svg>
+                  <span>Grid Size</span>
+                </button>
+
+                <!-- Custom Dimensions Popover -->
+                <div id="grid-size-popover" class="hidden absolute right-0 mt-1.5 w-64 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-4 z-40 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Drawer Dimensions</span>
+                    <span class="text-[11px] text-slate-400 font-mono">1 – 16 max</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label class="block text-[11px] text-slate-400 mb-1">Columns (A–P)</label>
+                      <input id="custom-cols-input" type="number" min="1" max="16" value="4" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm font-mono text-white outline-none focus:border-sky-400" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] text-slate-400 mb-1">Rows (1–16)</label>
+                      <input id="custom-rows-input" type="number" min="1" max="16" value="8" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm font-mono text-white outline-none focus:border-sky-400" />
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5 pt-1">
+                    <button type="button" data-preset="4x8" class="preset-dim-btn px-2 py-1 rounded-md text-[11px] font-mono bg-slate-800 hover:bg-slate-700 text-slate-300">4×8 Std</button>
+                    <button type="button" data-preset="8x4" class="preset-dim-btn px-2 py-1 rounded-md text-[11px] font-mono bg-slate-800 hover:bg-slate-700 text-slate-300">8×4 Wide</button>
+                    <button type="button" data-preset="6x4" class="preset-dim-btn px-2 py-1 rounded-md text-[11px] font-mono bg-slate-800 hover:bg-slate-700 text-slate-300">6×4 (24)</button>
+                    <button type="button" data-preset="4x4" class="preset-dim-btn px-2 py-1 rounded-md text-[11px] font-mono bg-slate-800 hover:bg-slate-700 text-slate-300">4×4 (16)</button>
+                  </div>
+                  <button id="apply-grid-size-btn" type="button" class="w-full py-1.5 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition">
+                    Apply Dimensions
+                  </button>
+                </div>
+              </div>
+
+              <!-- Sample & Clear Tools -->
+              <div class="inline-flex items-center gap-1 border-l border-slate-800 pl-2">
+                <button
+                  id="load-sample-btn"
+                  type="button"
+                  title="Populate active drawer with sample workshop labels"
+                  class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/80 transition cursor-pointer"
+                >
+                  Sample Labels
+                </button>
+                <button
+                  id="clear-drawer-btn"
+                  type="button"
+                  title="Clear all labels in this drawer"
+                  class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800/80 hover:bg-rose-500/15 text-slate-300 hover:text-rose-300 border border-slate-700/80 hover:border-rose-500/30 transition cursor-pointer"
+                >
+                  Clear Drawer
+                </button>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Keyboard & Color Legend Helper Strip -->
+          <div class="mt-2.5 pt-2 border-t border-slate-800/60 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span>Click any cubby to type • <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[10px]">Tab</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[10px]">Shift+Tab</kbd> jumps cubby-to-cubby</span>
+              <span class="hidden sm:inline">• <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[10px]">Alt + Arrows</kbd> moves 2D</span>
+            </div>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-slate-300">
+              <input id="fast-tab-checkbox" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-sky-500 focus:ring-0" />
+              <span>Fast Tab (skip directly to next cubby)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- DRAWER CANVAS CONTAINER -->
+        <div class="flex-1 p-3 sm:p-6 md:p-8 overflow-x-auto flex flex-col items-center justify-start">
+          <div id="drawer-stage" class="w-full flex justify-center"></div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       APPLICATION LOGIC (Vanilla JS - Zero External Runtime Dependencies)
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ----------------------------------------------------------------------
+      // CONSTANTS & COLOR PALETTE
+      // ----------------------------------------------------------------------
+      const STORAGE_KEY = 'cubbymap_organizer_state_v1';
+      const APP_SIGNATURE = 'drawer-cubby-organizer';
+      const SCHEMA_VERSION = 1;
+
+      const COLOR_CATEGORIES = [
+        { id: 'none',    label: 'None',    dotClass: 'bg-slate-500/50 border border-slate-400/50', hex: 'transparent', printBorder: 'transparent', badgeBg: 'rgba(148,163,184,0.12)' },
+        { id: 'red',     label: 'Red',     dotClass: 'bg-rose-500',    hex: '#f43f5e', printBorder: '#e11d48', badgeBg: 'rgba(244,63,94,0.18)' },
+        { id: 'amber',   label: 'Amber',   dotClass: 'bg-amber-400',   hex: '#fbbf24', printBorder: '#d97706', badgeBg: 'rgba(251,191,36,0.18)' },
+        { id: 'emerald', label: 'Emerald', dotClass: 'bg-emerald-500', hex: '#10b981', printBorder: '#059669', badgeBg: 'rgba(16,185,129,0.18)' },
+        { id: 'blue',    label: 'Blue',    dotClass: 'bg-sky-500',     hex: '#0ea5e9', printBorder: '#0284c7', badgeBg: 'rgba(14,165,233,0.18)' },
+        { id: 'violet',  label: 'Violet',  dotClass: 'bg-violet-500',  hex: '#8b5cf6', printBorder: '#7c3aed', badgeBg: 'rgba(139,92,246,0.18)' }
+      ];
+
+      const COLOR_MAP = Object.fromEntries(COLOR_CATEGORIES.map(c => [c.id, c]));
+
+      // ----------------------------------------------------------------------
+      // APPLICATION STATE
+      // ----------------------------------------------------------------------
+      let state = {
+        app: APP_SIGNATURE,
+        version: SCHEMA_VERSION,
+        activeDrawerId: null,
+        viewMode: 'drawer', // 'drawer' | 'sheet'
+        fastTab: true,
+        drawers: []
+      };
+
+      let searchQuery = '';
+      let activeColorPopoverCell = null; // { r, c } or null
+      let modalConfirmCallback = null;
+      let saveTimer = null;
+
+      // ----------------------------------------------------------------------
+      // UTILITY HELPERS
+      // ----------------------------------------------------------------------
+      function generateId(prefix = 'drawer') {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function getCoordLabel(r, c) {
+        const colLetter = String.fromCharCode(65 + c); // A..P
+        return `${colLetter}${r + 1}`;
+      }
+
+      function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function createEmptyCells(rows, cols) {
+        const grid = [];
+        for (let r = 0; r < rows; r++) {
+          const rowArr = [];
+          for (let c = 0; c < cols; c++) {
+            rowArr.push({ label: '', meta: '', color: 'none' });
+          }
+          grid.push(rowArr);
+        }
+        return grid;
+      }
+
+      function isCellFilled(cell) {
+        if (!cell) return false;
+        return Boolean((cell.label && cell.label.trim()) || (cell.meta && cell.meta.trim()));
+      }
+
+      function countFilledCells(drawer) {
+        let count = 0;
+        for (let r = 0; r < drawer.rows; r++) {
+          for (let c = 0; c < drawer.cols; c++) {
+            if (isCellFilled(drawer.cells[r]?.[c])) count++;
+          }
+        }
+        return count;
+      }
+
+      function getActiveDrawer() {
+        return state.drawers.find(d => d.id === state.activeDrawerId) || state.drawers[0] || null;
+      }
+
+      // Safe JSON serialization for embedding inside HTML <script type="application/json">
+      function safeJsonForHtmlScript(dataObj) {
+        return JSON.stringify(dataObj, null, 2)
+          .replace(/</g, '\\u003c')
+          .replace(/>/g, '\\u003e')
+          .replace(/&/g, '\\u0026');
+      }
+
+      // ----------------------------------------------------------------------
+      // DEFAULT / INITIAL SAMPLE STATE
+      // ----------------------------------------------------------------------
+      function createInitialStarterDrawer() {
+        const cells = createEmptyCells(8, 4);
+        // Pre-populate 4 helpful starter examples so user sees how labels look immediately
+        cells[0][0] = { label: 'M3 × 8mm Socket Cap', meta: 'ISO 4762 • Qty 100', color: 'blue' };
+        cells[0][1] = { label: 'M3 Hex Nuts', meta: 'DIN 934 • Qty 200', color: 'blue' };
+        cells[3][0] = { label: '1/4" Split Lock Washers', meta: 'Zinc Plated • Qty 50', color: 'amber' };
+        cells[7][3] = { label: 'Heat Shrink Tubing', meta: '3:1 Black Assorted', color: 'red' };
+
+        return {
+          id: generateId('drawer'),
+          name: 'Drawer 1',
+          subtitle: 'Cabinet A • Metric & Standard Hardware',
+          rows: 8,
+          cols: 4,
+          orientation: 'latch-left', // 'latch-left' (4x8 portrait) | 'latch-bottom' (8x4 landscape)
+          cells
+        };
+      }
+
+      function getWorkshopSampleEntries() {
+        // Coordinates mapped for a 4x8 drawer (gracefully applied to whatever rows x cols exist)
+        return [
+          { r: 0, c: 0, label: 'M3 × 6mm Pan Head', meta: 'Stainless • Qty 100', color: 'blue' },
+          { r: 0, c: 1, label: 'M3 × 10mm Socket Cap', meta: 'Black Oxide • Qty 100', color: 'blue' },
+          { r: 0, c: 2, label: 'M3 × 16mm Socket Cap', meta: 'Black Oxide • Qty 75', color: 'blue' },
+          { r: 0, c: 3, label: 'M3 Hex & Nyloc Nuts', meta: 'DIN 934/985 • Qty 250', color: 'blue' },
+          { r: 1, c: 0, label: 'M4 × 8mm Button Head', meta: 'ISO 7380 • Qty 100', color: 'emerald' },
+          { r: 1, c: 1, label: 'M4 × 12mm Socket Cap', meta: 'ISO 4762 • Qty 80', color: 'emerald' },
+          { r: 1, c: 2, label: 'M4 Flat Washers', meta: 'DIN 125 • Qty 200', color: 'emerald' },
+          { r: 1, c: 3, label: 'M4 Hex Nuts', meta: 'DIN 934 • Qty 150', color: 'emerald' },
+          { r: 2, c: 0, label: 'M5 × 12mm Hex Bolts', meta: 'Grade 8.8 • Qty 50', color: 'amber' },
+          { r: 2, c: 1, label: 'M5 × 20mm Hex Bolts', meta: 'Grade 8.8 • Qty 40', color: 'amber' },
+          { r: 2, c: 2, label: 'M5 Split Lock Washers', meta: 'DIN 127 • Qty 120', color: 'amber' },
+          { r: 2, c: 3, label: 'M5 Flange Nuts', meta: 'Serrated • Qty 80', color: 'amber' },
+          { r: 4, c: 0, label: 'Wago 221-412 Lever', meta: '2-Port • Qty 25', color: 'red' },
+          { r: 4, c: 1, label: 'Wago 221-413 Lever', meta: '3-Port • Qty 20', color: 'red' },
+          { r: 4, c: 2, label: 'Wago 221-415 Lever', meta: '5-Port • Qty 12', color: 'red' },
+          { r: 6, c: 0, label: 'Ring Crimp Terminals', meta: '16-14 AWG Blue', color: 'violet' },
+          { r: 6, c: 1, label: 'Spade Disconnects', meta: '22-18 AWG Red', color: 'violet' },
+          { r: 7, c: 2, label: 'Rubber Grommets', meta: '6mm / 8mm / 10mm', color: 'none' },
+          { r: 7, c: 3, label: 'Zip Ties 4" Mini', meta: 'UV Black • Qty 100', color: 'none' }
+        ];
+      }
+
+      // ----------------------------------------------------------------------
+      // STATE VALIDATION, NORMALIZATION & PERSISTENCE
+      // ----------------------------------------------------------------------
+      function normalizeDrawer(raw, index = 0) {
+        const rows = Math.max(1, Math.min(16, parseInt(raw?.rows, 10) || 8));
+        const cols = Math.max(1, Math.min(16, parseInt(raw?.cols, 10) || 4));
+        const orientation = raw?.orientation === 'latch-bottom' ? 'latch-bottom' : 'latch-left';
+        const cells = createEmptyCells(rows, cols);
+
+        if (Array.isArray(raw?.cells)) {
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const src = raw.cells[r]?.[c];
+              if (src && typeof src === 'object') {
+                cells[r][c] = {
+                  label: typeof src.label === 'string' ? src.label : '',
+                  meta: typeof src.meta === 'string' ? src.meta : '',
+                  color: COLOR_MAP[src.color] ? src.color : 'none'
+                };
+              }
+            }
+          }
+        }
+
+        return {
+          id: typeof raw?.id === 'string' && raw.id ? raw.id : generateId('drawer'),
+          name: typeof raw?.name === 'string' && raw.name.trim() ? raw.name : `Drawer ${index + 1}`,
+          subtitle: typeof raw?.subtitle === 'string' ? raw.subtitle : '',
+          rows,
+          cols,
+          orientation,
+          cells
+        };
+      }
+
+      function loadFromLocalStorage() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) {
+            const first = createInitialStarterDrawer();
+            state.drawers = [first];
+            state.activeDrawerId = first.id;
+            return;
+          }
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.drawers) && parsed.drawers.length > 0) {
+            state.drawers = parsed.drawers.map((d, i) => normalizeDrawer(d, i));
+            const exists = state.drawers.some(d => d.id === parsed.activeDrawerId);
+            state.activeDrawerId = exists ? parsed.activeDrawerId : state.drawers[0].id;
+            state.viewMode = parsed.viewMode === 'sheet' ? 'sheet' : 'drawer';
+            state.fastTab = parsed.fastTab !== false;
+          } else {
+            const first = createInitialStarterDrawer();
+            state.drawers = [first];
+            state.activeDrawerId = first.id;
+          }
+        } catch (err) {
+          console.error('Failed to read localStorage state:', err);
+          const first = createInitialStarterDrawer();
+          state.drawers = [first];
+          state.activeDrawerId = first.id;
+        }
+      }
+
+      function saveToLocalStorage(immediate = false) {
+        const performSave = () => {
+          try {
+            const payload = {
+              app: APP_SIGNATURE,
+              version: SCHEMA_VERSION,
+              updatedAt: new Date().toISOString(),
+              activeDrawerId: state.activeDrawerId,
+              viewMode: state.viewMode,
+              fastTab: state.fastTab,
+              drawers: state.drawers
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            pulseAutosaveIndicator();
+          } catch (err) {
+            console.error('Auto-save failed:', err);
+          }
+        };
+
+        if (immediate) {
+          clearTimeout(saveTimer);
+          performSave();
+        } else {
+          clearTimeout(saveTimer);
+          saveTimer = setTimeout(performSave, 250);
+        }
+      }
+
+      function pulseAutosaveIndicator() {
+        const el = document.getElementById('autosave-indicator');
+        if (!el) return;
+        el.classList.add('ring-1', 'ring-emerald-400/50');
+        setTimeout(() => el.classList.remove('ring-1', 'ring-emerald-400/50'), 500);
+      }
+
+      // ----------------------------------------------------------------------
+      // TOAST & CUSTOM MODAL DIALOG SYSTEM
+      // ----------------------------------------------------------------------
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+
+        const toast = document.createElement('div');
+        const palette = {
+          success: 'bg-slate-900 border-emerald-500/40 text-emerald-200',
+          info: 'bg-slate-900 border-sky-500/40 text-sky-200',
+          error: 'bg-slate-900 border-rose-500/50 text-rose-200'
+        }[type] || 'bg-slate-900 border-slate-700 text-slate-200';
+
+        const dotColor = {
+          success: 'bg-emerald-400',
+          info: 'bg-sky-400',
+          error: 'bg-rose-400'
+        }[type] || 'bg-sky-400';
+
+        toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-medium transition-all duration-200 ${palette}`;
+        toast.innerHTML = `
+          <span class="w-2 h-2 rounded-full shrink-0 ${dotColor}"></span>
+          <span class="flex-1 leading-snug">${escapeHtml(message)}</span>
+        `;
+
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(6px)';
+          setTimeout(() => toast.remove(), 220);
+        }, 3400);
+      }
+
+      function openConfirmModal({ title, message, confirmText = 'Confirm', confirmVariant = 'danger', onConfirm }) {
+        const backdrop = document.getElementById('modal-backdrop');
+        const titleEl = document.getElementById('modal-title');
+        const msgEl = document.getElementById('modal-message');
+        const confirmBtn = document.getElementById('modal-confirm-btn');
+
+        titleEl.textContent = title;
+        msgEl.textContent = message;
+        confirmBtn.textContent = confirmText;
+
+        if (confirmVariant === 'primary') {
+          confirmBtn.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 shadow-lg transition cursor-pointer';
+        } else {
+          confirmBtn.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-950/40 transition cursor-pointer';
+        }
+
+        modalConfirmCallback = onConfirm;
+        backdrop.classList.remove('hidden');
+        confirmBtn.focus();
+      }
+
+      function closeConfirmModal() {
+        document.getElementById('modal-backdrop').classList.add('hidden');
+        modalConfirmCallback = null;
+      }
+
+      // ----------------------------------------------------------------------
+      // PHYSICAL 90° ROTATION LOGIC
+      // Keeps every item in its true physical compartment relative to Latch & Hinge
+      // ----------------------------------------------------------------------
+      function rotateActiveDrawer90() {
+        const drawer = getActiveDrawer();
+        if (!drawer) return;
+
+        const oldRows = drawer.rows;
+        const oldCols = drawer.cols;
+        const newRows = oldCols;
+        const newCols = oldRows;
+        const newCells = createEmptyCells(newRows, newCols);
+
+        if (drawer.orientation === 'latch-left') {
+          // Rotate 90° Counter-Clockwise:
+          // Left edge (Latch) -> Bottom edge (Latch)
+          // Right edge (Hinge) -> Top edge (Hinge)
+          // Formula: newRow = oldCols - 1 - c, newCol = r
+          for (let r = 0; r < oldRows; r++) {
+            for (let c = 0; c < oldCols; c++) {
+              newCells[oldCols - 1 - c][r] = { ...drawer.cells[r][c] };
+            }
+          }
+          drawer.orientation = 'latch-bottom';
+          drawer.rows = newRows;
+          drawer.cols = newCols;
+          drawer.cells = newCells;
+          showToast(`Rotated 90° CCW (${newCols}×${newRows}): Latch at Bottom, Hinge at Top`, 'info');
+        } else {
+          // Rotate 90° Clockwise back:
+          // Bottom edge (Latch) -> Left edge (Latch)
+          // Top edge (Hinge) -> Right edge (Hinge)
+          // Formula: newRow = c, newCol = oldRows - 1 - r
+          for (let r = 0; r < oldRows; r++) {
+            for (let c = 0; c < oldCols; c++) {
+              newCells[c][oldRows - 1 - r] = { ...drawer.cells[r][c] };
+            }
+          }
+          drawer.orientation = 'latch-left';
+          drawer.rows = newRows;
+          drawer.cols = newCols;
+          drawer.cells = newCells;
+          showToast(`Rotated 90° CW (${newCols}×${newRows}): Latch at Left, Hinge at Right`, 'info');
+        }
+
+        saveToLocalStorage();
+        renderAll();
+      }
+
+      // ----------------------------------------------------------------------
+      // CUSTOM GRID RESIZING (1-16 Rows x 1-16 Cols)
+      // ----------------------------------------------------------------------
+      function requestResizeActiveDrawer(targetCols, targetRows) {
+        const drawer = getActiveDrawer();
+        if (!drawer) return;
+
+        const newCols = Math.max(1, Math.min(16, parseInt(targetCols, 10) || drawer.cols));
+        const newRows = Math.max(1, Math.min(16, parseInt(targetRows, 10) || drawer.rows));
+
+        if (newCols === drawer.cols && newRows === drawer.rows) {
+          document.getElementById('grid-size-popover').classList.add('hidden');
+          return;
+        }
+
+        // Check if shrinking would lose any labeled cubbies
+        let lostCount = 0;
+        for (let r = 0; r < drawer.rows; r++) {
+          for (let c = 0; c < drawer.cols; c++) {
+            if ((r >= newRows || c >= newCols) && isCellFilled(drawer.cells[r][c])) {
+              lostCount++;
+            }
+          }
+        }
+
+        const applyResize = () => {
+          const updatedCells = createEmptyCells(newRows, newCols);
+          for (let r = 0; r < Math.min(drawer.rows, newRows); r++) {
+            for (let c = 0; c < Math.min(drawer.cols, newCols); c++) {
+              updatedCells[r][c] = { ...drawer.cells[r][c] };
+            }
+          }
+          drawer.rows = newRows;
+          drawer.cols = newCols;
+          drawer.cells = updatedCells;
+          document.getElementById('grid-size-popover').classList.add('hidden');
+          saveToLocalStorage();
+          renderAll();
+          showToast(`Updated grid to ${newCols} columns × ${newRows} rows (${newCols * newRows} cubbies)`, 'info');
+        };
+
+        if (lostCount > 0) {
+          openConfirmModal({
+            title: 'Shrink Drawer Grid?',
+            message: `Resizing from ${drawer.cols}×${drawer.rows} to ${newCols}×${newRows} will remove ${lostCount} labeled ${lostCount === 1 ? 'cubby' : 'cubbies'} outside the new bounds.`,
+            confirmText: 'Resize Anyway',
+            confirmVariant: 'danger',
+            onConfirm: applyResize
+          });
+        } else {
+          applyResize();
+        }
+      }
+
+      // ----------------------------------------------------------------------
+      // MULTI-DRAWER CRUD ACTIONS
+      // ----------------------------------------------------------------------
+      function addNewDrawer() {
+        const nextNum = state.drawers.length + 1;
+        const newDrawer = {
+          id: generateId('drawer'),
+          name: `Drawer ${nextNum}`,
+          subtitle: '',
+          rows: 8,
+          cols: 4,
+          orientation: 'latch-left',
+          cells: createEmptyCells(8, 4)
+        };
+        state.drawers.push(newDrawer);
+        state.activeDrawerId = newDrawer.id;
+        saveToLocalStorage();
+        renderAll();
+        closeMobileSidebar();
+        showToast(`Added ${newDrawer.name} (4×8 layout)`, 'success');
+
+        // Focus drawer name for quick naming
+        const nameInput = document.getElementById('active-drawer-name');
+        if (nameInput) {
+          nameInput.focus();
+          nameInput.select();
+        }
+      }
+
+      function duplicateDrawer(drawerId) {
+        const idx = state.drawers.findIndex(d => d.id === drawerId);
+        if (idx === -1) return;
+        const orig = state.drawers[idx];
+        const copy = JSON.parse(JSON.stringify(orig));
+        copy.id = generateId('drawer');
+        copy.name = `${orig.name} (Copy)`;
+        state.drawers.splice(idx + 1, 0, copy);
+        state.activeDrawerId = copy.id;
+        saveToLocalStorage();
+        renderAll();
+        showToast(`Duplicated "${orig.name}"`, 'success');
+      }
+
+      function moveDrawer(drawerId, direction) {
+        const idx = state.drawers.findIndex(d => d.id === drawerId);
+        if (idx === -1) return;
+        const targetIdx = idx + direction;
+        if (targetIdx < 0 || targetIdx >= state.drawers.length) return;
+
+        const [moved] = state.drawers.splice(idx, 1);
+        state.drawers.splice(targetIdx, 0, moved);
+        saveToLocalStorage();
+        renderSidebar();
+      }
+
+      function deleteDrawer(drawerId) {
+        const idx = state.drawers.findIndex(d => d.id === drawerId);
+        if (idx === -1) return;
+        const target = state.drawers[idx];
+        const filled = countFilledCells(target);
+
+        openConfirmModal({
+          title: `Delete "${target.name}"?`,
+          message: state.drawers.length === 1
+            ? `This is your only drawer (${filled} labeled cubbies). Deleting it will replace it with a fresh empty 4×8 Drawer 1.`
+            : `Are you sure you want to permanently delete "${target.name}" (${filled} labeled cubbies)?`,
+          confirmText: 'Delete Drawer',
+          confirmVariant: 'danger',
+          onConfirm: () => {
+            state.drawers.splice(idx, 1);
+            if (state.drawers.length === 0) {
+              const fresh = {
+                id: generateId('drawer'),
+                name: 'Drawer 1',
+                subtitle: '',
+                rows: 8,
+                cols: 4,
+                orientation: 'latch-left',
+                cells: createEmptyCells(8, 4)
+              };
+              state.drawers.push(fresh);
+              state.activeDrawerId = fresh.id;
+            } else if (state.activeDrawerId === drawerId) {
+              const nextIdx = Math.min(idx, state.drawers.length - 1);
+              state.activeDrawerId = state.drawers[nextIdx].id;
+            }
+            saveToLocalStorage(true);
+            renderAll();
+            showToast(`Deleted "${target.name}"`, 'info');
+          }
+        });
+      }
+
+      // ----------------------------------------------------------------------
+      // RENDERING: SIDEBAR & TOP COUNTERS
+      // ----------------------------------------------------------------------
+      function updateCountersOnly() {
+        const active = getActiveDrawer();
+        if (active) {
+          const filled = countFilledCells(active);
+          const total = active.rows * active.cols;
+          const pill = document.getElementById('active-filled-pill');
+          if (pill) pill.textContent = `${filled} / ${total}`;
+
+          // Update active drawer badge in sidebar without full sidebar rebuild
+          const sideBadge = document.querySelector(`[data-drawer-badge="${active.id}"]`);
+          if (sideBadge) sideBadge.textContent = `${filled}/${total}`;
+        }
+
+        const totalDrawers = state.drawers.length;
+        const totalLabeled = state.drawers.reduce((sum, d) => sum + countFilledCells(d), 0);
+        const summaryEl = document.getElementById('sidebar-summary-text');
+        if (summaryEl) {
+          summaryEl.textContent = `${totalDrawers} ${totalDrawers === 1 ? 'drawer' : 'drawers'} • ${totalLabeled} labeled`;
+        }
+
+        const printAllBadge = document.getElementById('print-all-count-badge');
+        if (printAllBadge) {
+          printAllBadge.textContent = `${totalDrawers} ${totalDrawers === 1 ? 'page' : 'pages'}`;
+        }
+      }
+
+      function renderSidebar() {
+        const listEl = document.getElementById('drawer-list-container');
+        if (!listEl) return;
+        listEl.innerHTML = '';
+
+        state.drawers.forEach((drawer, index) => {
+          const isActive = drawer.id === state.activeDrawerId;
+          const filled = countFilledCells(drawer);
+          const total = drawer.rows * drawer.cols;
+          const orientShort = drawer.orientation === 'latch-left' ? 'Latch L' : 'Latch B';
+
+          const item = document.createElement('div');
+          item.className = `group rounded-xl border p-2.5 transition cursor-pointer ${
+            isActive
+              ? 'bg-sky-500/12 border-sky-500/50 shadow-sm'
+              : 'bg-slate-950/50 border-slate-800/90 hover:bg-slate-800/60 hover:border-slate-700'
+          }`;
+
+          item.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full shrink-0 ${isActive ? 'bg-sky-400' : filled > 0 ? 'bg-emerald-400/80' : 'bg-slate-600'}"></span>
+                  <h3 class="text-sm font-semibold truncate ${isActive ? 'text-white' : 'text-slate-200'}" data-drawer-title="${drawer.id}">
+                    ${escapeHtml(drawer.name || 'Untitled Drawer')}
+                  </h3>
+                </div>
+                <p class="text-[11px] text-slate-400 truncate mt-0.5 pl-3.5" data-drawer-sub="${drawer.id}">
+                  ${drawer.subtitle ? escapeHtml(drawer.subtitle) : '<span class="italic text-slate-500">No location subtitle</span>'}
+                </p>
+              </div>
+              <span data-drawer-badge="${drawer.id}" class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold ${
+                isActive
+                  ? 'bg-sky-500/20 text-sky-300 border border-sky-400/30'
+                  : 'bg-slate-800 text-slate-300 border border-slate-700'
+              }">
+                ${filled}/${total}
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between mt-2 pt-1.5 border-t border-slate-800/70 pl-3.5">
+              <span class="text-[10px] font-mono text-slate-400">${drawer.cols}×${drawer.rows} • ${orientShort}</span>
+              <div class="flex items-center gap-0.5 opacity-85 group-hover:opacity-100">
+                <button type="button" data-action="up" title="Move Up" ${index === 0 ? 'disabled' : ''} class="p-1 rounded hover:bg-slate-700/80 text-slate-400 hover:text-white disabled:opacity-25 cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+                </button>
+                <button type="button" data-action="down" title="Move Down" ${index === state.drawers.length - 1 ? 'disabled' : ''} class="p-1 rounded hover:bg-slate-700/80 text-slate-400 hover:text-white disabled:opacity-25 cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <button type="button" data-action="duplicate" title="Duplicate Drawer" class="p-1 rounded hover:bg-slate-700/80 text-slate-400 hover:text-sky-300 cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                </button>
+                <button type="button" data-action="delete" title="Delete Drawer" class="p-1 rounded hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            </div>
+          `;
+
+          item.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (btn) {
+              e.stopPropagation();
+              const action = btn.dataset.action;
+              if (action === 'up') moveDrawer(drawer.id, -1);
+              else if (action === 'down') moveDrawer(drawer.id, 1);
+              else if (action === 'duplicate') duplicateDrawer(drawer.id);
+              else if (action === 'delete') deleteDrawer(drawer.id);
+              return;
+            }
+            if (state.activeDrawerId !== drawer.id) {
+              state.activeDrawerId = drawer.id;
+              activeColorPopoverCell = null;
+              saveToLocalStorage();
+              renderAll();
+              closeMobileSidebar();
+            }
+          });
+
+          listEl.appendChild(item);
+        });
+
+        updateCountersOnly();
+      }
+
+      // ----------------------------------------------------------------------
+      // RENDERING: ACTIVE DRAWER HEADER & TOOLBAR
+      // ----------------------------------------------------------------------
+      function renderToolbarState() {
+        const drawer = getActiveDrawer();
+        if (!drawer) return;
+
+        const nameInput = document.getElementById('active-drawer-name');
+        const subInput = document.getElementById('active-drawer-subtitle');
+        if (document.activeElement !== nameInput) nameInput.value = drawer.name;
+        if (document.activeElement !== subInput) subInput.value = drawer.subtitle;
+
+        // View mode toggle buttons
+        const drawerBtn = document.getElementById('view-mode-drawer-btn');
+        const sheetBtn = document.getElementById('view-mode-sheet-btn');
+        if (state.viewMode === 'drawer') {
+          drawerBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer bg-sky-500 text-slate-950 shadow';
+          sheetBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-400 hover:text-slate-200';
+        } else {
+          sheetBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer bg-sky-500 text-slate-950 shadow';
+          drawerBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-400 hover:text-slate-200';
+        }
+
+        // Rotate button label
+        const rotateLabel = document.getElementById('rotate-btn-label');
+        if (drawer.orientation === 'latch-left') {
+          rotateLabel.textContent = `${drawer.cols}×${drawer.rows} • Latch Left`;
+        } else {
+          rotateLabel.textContent = `${drawer.cols}×${drawer.rows} • Latch Bottom`;
+        }
+
+        // Custom dimension inputs
+        document.getElementById('custom-cols-input').value = drawer.cols;
+        document.getElementById('custom-rows-input').value = drawer.rows;
+
+        // Fast tab checkbox
+        document.getElementById('fast-tab-checkbox').checked = state.fastTab;
+      }
+
+      // ----------------------------------------------------------------------
+      // RENDERING: INTERACTIVE DRAWER STAGE (DRAWER VIEW & PRINT SHEET PREVIEW)
+      // ----------------------------------------------------------------------
+      function renderDrawerStage() {
+        const stage = document.getElementById('drawer-stage');
+        const drawer = getActiveDrawer();
+        if (!stage || !drawer) return;
+
+        stage.innerHTML = '';
+        activeColorPopoverCell = null;
+
+        // Compute ideal proportional width based on column count (matching square-ish scoop bins)
+        const idealWidthPx = Math.max(340, Math.min(1380, drawer.cols * 175 + 56));
+
+        if (state.viewMode === 'drawer') {
+          stage.appendChild(buildRealisticDrawerDOM(drawer, idealWidthPx));
+        } else {
+          stage.appendChild(buildPrintPreviewSheetDOM(drawer, idealWidthPx));
+        }
+
+        applySearchHighlightsToActiveGrid();
+      }
+
+      // Builds Realistic Brushed Steel + Charcoal Scoop-Bin Drawer
+      function buildRealisticDrawerDOM(drawer, idealWidthPx) {
+        const isLatchLeft = drawer.orientation === 'latch-left';
+
+        const outerWrap = document.createElement('div');
+        outerWrap.style.width = '100%';
+        outerWrap.style.maxWidth = `${idealWidthPx}px`;
+        outerWrap.className = 'relative select-none mx-auto my-2';
+
+        // Outer metallic steel tray
+        const steelFrame = document.createElement('div');
+        steelFrame.className = `steel-drawer-frame rounded-xl ${
+          isLatchLeft ? 'pl-5 pr-6 py-4 sm:pl-6 sm:pr-7 sm:py-5' : 'px-4 pt-6 pb-6 sm:px-5 sm:pt-7 sm:pb-7'
+        }`;
+
+        // Physical Orientation Edge Hardware (LATCH & PIANO HINGE)
+        if (isLatchLeft) {
+          // Left Center Latch Tab (between middle rows, e.g., rows 4 & 5)
+          const latchEl = document.createElement('div');
+          latchEl.className = 'absolute -left-3.5 top-1/2 -translate-y-1/2 flex items-center z-20 pointer-events-none';
+          latchEl.innerHTML = `
+            <div class="steel-latch-tab w-4 h-14 rounded-l-md flex items-center justify-center">
+              <div class="w-1 h-7 rounded-full bg-slate-700/60"></div>
+            </div>
+            <span class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-900/90 text-[10px] font-mono font-bold tracking-wider text-amber-300 border border-amber-400/40 shadow">
+              LATCH
+            </span>
+          `;
+          steelFrame.appendChild(latchEl);
+
+          // Right Full-Length Segmented Piano Hinge + Lid Rim Hint
+          const hingeEl = document.createElement('div');
+          hingeEl.className = 'absolute right-0 top-2 bottom-2 w-3.5 piano-hinge-vertical rounded-r flex items-center justify-center pointer-events-none';
+          hingeEl.innerHTML = `
+            <span class=" -rotate-90 whitespace-nowrap px-1.5 py-0.5 rounded bg-slate-900/90 text-[10px] font-mono font-bold tracking-widest text-slate-200 border border-slate-600 shadow">
+              PIANO HINGE
+            </span>
+          `;
+          steelFrame.appendChild(hingeEl);
+        } else {
+          // Top Full-Length Segmented Piano Hinge
+          const hingeTop = document.createElement('div');
+          hingeTop.className = 'absolute top-0 left-2 right-2 h-3.5 piano-hinge-horizontal rounded-t flex items-center justify-center pointer-events-none';
+          hingeTop.innerHTML = `
+            <span class="mt-4 px-2 py-0.5 rounded bg-slate-900/90 text-[10px] font-mono font-bold tracking-widest text-slate-200 border border-slate-600 shadow">
+              PIANO HINGE (TOP)
+            </span>
+          `;
+          steelFrame.appendChild(hingeTop);
+
+          // Bottom Center Latch Tab
+          const latchBottom = document.createElement('div');
+          latchBottom.className = 'absolute -bottom-3.5 left-1/2 -translate-x-1/2 flex flex-col items-center z-20 pointer-events-none';
+          latchBottom.innerHTML = `
+            <span class="mb-1 px-2 py-0.5 rounded bg-slate-900/90 text-[10px] font-mono font-bold tracking-wider text-amber-300 border border-amber-400/40 shadow">
+              LATCH
+            </span>
+            <div class="steel-latch-tab h-4 w-16 rounded-b-md flex items-center justify-center">
+              <div class="h-1 w-8 rounded-full bg-slate-700/60"></div>
+            </div>
+          `;
+          steelFrame.appendChild(latchBottom);
+        }
+
+        // Molded Plastic Scoop-Bin Insert Grid
+        const insertTray = document.createElement('div');
+        insertTray.className = 'molded-insert-tray';
+
+        const gridEl = document.createElement('div');
+        gridEl.className = 'grid gap-[3px]';
+        gridEl.style.gridTemplateColumns = `repeat(${drawer.cols}, minmax(112px, 1fr))`;
+
+        for (let r = 0; r < drawer.rows; r++) {
+          for (let c = 0; c < drawer.cols; c++) {
+            gridEl.appendChild(createInteractiveCubbyCell(drawer, r, c, 'drawer'));
+          }
+        }
+
+        insertTray.appendChild(gridEl);
+        steelFrame.appendChild(insertTray);
+        outerWrap.appendChild(steelFrame);
+        return outerWrap;
+      }
+
+      // Builds Live-Editable High-Contrast Print Sheet Preview
+      function buildPrintPreviewSheetDOM(drawer, idealWidthPx) {
+        const isLatchLeft = drawer.orientation === 'latch-left';
+        const filled = countFilledCells(drawer);
+        const total = drawer.rows * drawer.cols;
+
+        const paperWrap = document.createElement('div');
+        paperWrap.style.width = '100%';
+        paperWrap.style.maxWidth = `${idealWidthPx + 40}px`;
+        paperWrap.className = 'bg-white text-slate-950 rounded-xl shadow-2xl border border-slate-300 p-4 sm:p-6 mx-auto my-1';
+
+        // Paper Header
+        const header = document.createElement('div');
+        header.className = 'flex items-baseline justify-between gap-4 border-b-2 border-slate-900 pb-2.5 mb-3';
+        header.innerHTML = `
+          <div class="min-w-0">
+            <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-950 truncate">${escapeHtml(drawer.name)}</h2>
+            ${drawer.subtitle ? `<p class="text-xs sm:text-sm font-medium text-slate-600 truncate">${escapeHtml(drawer.subtitle)}</p>` : ''}
+          </div>
+          <div class="text-right shrink-0 font-mono text-xs text-slate-700">
+            <div class="font-bold">${drawer.cols}×${drawer.rows} Grid (${filled}/${total})</div>
+            <div class="text-[11px] text-slate-500">${isLatchLeft ? 'Latch Left • Hinge Right' : 'Latch Bottom • Hinge Top'}</div>
+          </div>
+        `;
+        paperWrap.appendChild(header);
+
+        // Diagram Frame with Edge Orientation Callouts
+        const diagramBody = document.createElement('div');
+
+        if (isLatchLeft) {
+          diagramBody.className = 'flex items-stretch gap-1.5';
+
+          const leftCallout = document.createElement('div');
+          leftCallout.className = 'w-6 rounded border border-slate-400 bg-slate-100 flex items-center justify-center shrink-0';
+          leftCallout.innerHTML = `<span class="-rotate-90 whitespace-nowrap font-mono text-[10px] font-bold tracking-widest text-slate-800">◄ LATCH SIDE (CENTER)</span>`;
+
+          const rightCallout = document.createElement('div');
+          rightCallout.className = 'w-6 rounded border border-slate-400 bg-slate-100 flex items-center justify-center shrink-0';
+          rightCallout.innerHTML = `<span class="rotate-90 whitespace-nowrap font-mono text-[10px] font-bold tracking-widest text-slate-700">PIANO HINGE SIDE ►</span>`;
+
+          const gridEl = document.createElement('div');
+          gridEl.className = 'flex-1 grid border-2 border-slate-900 bg-slate-900 gap-[1.5px]';
+          gridEl.style.gridTemplateColumns = `repeat(${drawer.cols}, minmax(105px, 1fr))`;
+
+          for (let r = 0; r < drawer.rows; r++) {
+            for (let c = 0; c < drawer.cols; c++) {
+              gridEl.appendChild(createInteractiveCubbyCell(drawer, r, c, 'sheet'));
+            }
+          }
+
+          diagramBody.appendChild(leftCallout);
+          diagramBody.appendChild(gridEl);
+          diagramBody.appendChild(rightCallout);
+        } else {
+          diagramBody.className = 'flex flex-col gap-1.5';
+
+          const topCallout = document.createElement('div');
+          topCallout.className = 'h-6 rounded border border-slate-400 bg-slate-100 flex items-center justify-center';
+          topCallout.innerHTML = `<span class="font-mono text-[10px] font-bold tracking-widest text-slate-700">▲ PIANO HINGE SIDE (TOP) ▲</span>`;
+
+          const bottomCallout = document.createElement('div');
+          bottomCallout.className = 'h-6 rounded border border-slate-400 bg-slate-100 flex items-center justify-center';
+          bottomCallout.innerHTML = `<span class="font-mono text-[10px] font-bold tracking-widest text-slate-800">▼ LATCH SIDE (BOTTOM CENTER) ▼</span>`;
+
+          const gridEl = document.createElement('div');
+          gridEl.className = 'w-full grid border-2 border-slate-900 bg-slate-900 gap-[1.5px]';
+          gridEl.style.gridTemplateColumns = `repeat(${drawer.cols}, minmax(105px, 1fr))`;
+
+          for (let r = 0; r < drawer.rows; r++) {
+            for (let c = 0; c < drawer.cols; c++) {
+              gridEl.appendChild(createInteractiveCubbyCell(drawer, r, c, 'sheet'));
+            }
+          }
+
+          diagramBody.appendChild(topCallout);
+          diagramBody.appendChild(gridEl);
+          diagramBody.appendChild(bottomCallout);
+        }
+
+        paperWrap.appendChild(diagramBody);
+        return paperWrap;
+      }
+
+      // Creates a Single Interactive Cubby Cell (Works in BOTH Drawer View and Print Sheet Preview)
+      function createInteractiveCubbyCell(drawer, r, c, mode) {
+        const cellData = drawer.cells[r][c];
+        const coord = getCoordLabel(r, c);
+        const filled = isCellFilled(cellData);
+        const colorObj = COLOR_MAP[cellData.color] || COLOR_MAP.none;
+        const isSheet = mode === 'sheet';
+
+        const cellEl = document.createElement('div');
+        cellEl.dataset.row = r;
+        cellEl.dataset.col = c;
+        cellEl.dataset.coord = coord;
+
+        if (isSheet) {
+          cellEl.className = 'relative bg-white flex flex-col justify-between p-1.5 min-h-[104px] transition focus-within:ring-2 focus-within:ring-sky-500 focus-within:z-10 group';
+          if (cellData.color !== 'none') {
+            cellEl.style.borderTop = `4px solid ${colorObj.printBorder}`;
+          } else {
+            cellEl.style.borderTop = '4px solid transparent';
+          }
+        } else {
+          // Rounded outer corners on the 4 corner cubbies to match the molded tray insert
+          let cornerRadius = 'rounded-[3px]';
+          if (r === 0 && c === 0) cornerRadius = 'rounded-tl-[11px] rounded-[3px]';
+          else if (r === 0 && c === drawer.cols - 1) cornerRadius = 'rounded-tr-[11px] rounded-[3px]';
+          else if (r === drawer.rows - 1 && c === 0) cornerRadius = 'rounded-bl-[11px] rounded-[3px]';
+          else if (r === drawer.rows - 1 && c === drawer.cols - 1) cornerRadius = 'rounded-br-[11px] rounded-[3px]';
+
+          cellEl.className = `scoop-cubby ${filled ? 'is-filled' : ''} ${cornerRadius} flex flex-col justify-between p-2 min-h-[112px] group`;
+          if (cellData.color !== 'none') {
+            cellEl.style.borderTop = `3px solid ${colorObj.hex}`;
+          }
+        }
+
+        // Top Row: Coordinate Badge + Inline Color Category Picker
+        const topBar = document.createElement('div');
+        topBar.className = 'flex items-center justify-between gap-1 relative z-10';
+
+        const coordBadge = document.createElement('span');
+        coordBadge.className = isSheet
+          ? 'font-mono text-[10px] font-bold px-1 py-0.2 rounded bg-slate-100 text-slate-700 border border-slate-300'
+          : 'font-mono text-[10px] font-bold px-1.5 py-0.2 rounded bg-slate-900/80 text-slate-300 border border-slate-700/80';
+        coordBadge.textContent = coord;
+
+        // Color Dot Trigger + Mini Inline Palette
+        const colorWrap = document.createElement('div');
+        colorWrap.className = 'relative flex items-center';
+
+        const colorBtn = document.createElement('button');
+        colorBtn.type = 'button';
+        colorBtn.tabIndex = -1; // Never interrupt fast Tab cubby-to-cubby flow!
+        colorBtn.title = `Category color: ${colorObj.label}`;
+        colorBtn.className = `w-4 h-4 rounded-full flex items-center justify-center transition cursor-pointer ${
+          cellData.color === 'none'
+            ? 'opacity-30 group-hover:opacity-90 group-focus-within:opacity-90'
+            : 'opacity-100 ring-1 ring-white/40'
+        }`;
+        colorBtn.innerHTML = `<span class="w-2.5 h-2.5 rounded-full ${colorObj.dotClass}"></span>`;
+
+        const palettePopover = document.createElement('div');
+        palettePopover.className = 'color-palette-popover hidden absolute right-0 top-5 z-30 bg-slate-900 border border-slate-700 rounded-lg p-1 shadow-xl flex items-center gap-1';
+
+        COLOR_CATEGORIES.forEach(cat => {
+          const swatch = document.createElement('button');
+          swatch.type = 'button';
+          swatch.tabIndex = -1;
+          swatch.title = cat.label;
+          swatch.className = `w-4 h-4 rounded-full flex items-center justify-center hover:scale-125 transition cursor-pointer ${
+            cellData.color === cat.id ? 'ring-2 ring-white' : ''
+          }`;
+          swatch.innerHTML = `<span class="w-3 h-3 rounded-full ${cat.dotClass}"></span>`;
+          swatch.addEventListener('click', (e) => {
+            e.stopPropagation();
+            cellData.color = cat.id;
+            palettePopover.classList.add('hidden');
+            saveToLocalStorage();
+            // Update visual top border & button dot immediately without losing focus
+            if (isSheet) {
+              cellEl.style.borderTop = cat.id !== 'none' ? `4px solid ${cat.printBorder}` : '4px solid transparent';
+            } else {
+              cellEl.style.borderTop = cat.id !== 'none' ? `3px solid ${cat.hex}` : '';
+            }
+            colorBtn.title = `Category color: ${cat.label}`;
+            colorBtn.className = `w-4 h-4 rounded-full flex items-center justify-center transition cursor-pointer ${
+              cat.id === 'none' ? 'opacity-30 group-hover:opacity-90 group-focus-within:opacity-90' : 'opacity-100 ring-1 ring-white/40'
+            }`;
+            colorBtn.innerHTML = `<span class="w-2.5 h-2.5 rounded-full ${cat.dotClass}"></span>`;
+          });
+          palettePopover.appendChild(swatch);
+        });
+
+        colorBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          // Close any other open color popover
+          document.querySelectorAll('.color-palette-popover').forEach(el => {
+            if (el !== palettePopover) el.classList.add('hidden');
+          });
+          palettePopover.classList.toggle('hidden');
+        });
+
+        colorWrap.appendChild(colorBtn);
+        colorWrap.appendChild(palettePopover);
+        topBar.appendChild(coordBadge);
+        topBar.appendChild(colorWrap);
+
+        // Center: Direct Inline Editable Main Label (Textarea)
+        const mainInput = document.createElement('textarea');
+        mainInput.rows = 2;
+        mainInput.value = cellData.label;
+        mainInput.placeholder = 'Empty';
+        mainInput.setAttribute('aria-label', `Cubby ${coord} main item label`);
+        mainInput.className = isSheet
+          ? 'cubby-main-input text-xs sm:text-[13px] font-bold text-slate-950 placeholder-slate-300 leading-tight my-1 flex-1'
+          : 'cubby-main-input text-xs sm:text-[13px] font-semibold text-slate-100 placeholder-slate-600/70 group-hover:placeholder-slate-500 leading-snug my-1 flex-1';
+
+        // Bottom: Secondary Size / Part # / Qty Input
+        const metaInput = document.createElement('input');
+        metaInput.type = 'text';
+        metaInput.value = cellData.meta;
+        metaInput.placeholder = 'Part # / Qty';
+        metaInput.setAttribute('aria-label', `Cubby ${coord} size, part number, or quantity`);
+        metaInput.className = isSheet
+          ? 'cubby-meta-input font-mono text-[10px] font-medium text-slate-600 placeholder-slate-300 border-t border-slate-200 pt-1'
+          : 'cubby-meta-input font-mono text-[10px] text-slate-300/90 placeholder-slate-600/50 group-hover:placeholder-slate-500/80 border-t border-slate-700/50 pt-1';
+
+        // Live Input Handlers (Zero DOM rebuild lag)
+        const handleDataEdit = () => {
+          cellData.label = mainInput.value;
+          cellData.meta = metaInput.value;
+          if (!isSheet) {
+            cellEl.classList.toggle('is-filled', isCellFilled(cellData));
+          }
+          updateCountersOnly();
+          if (searchQuery) applySearchHighlightsToActiveGrid();
+          saveToLocalStorage();
+        };
+
+        mainInput.addEventListener('input', handleDataEdit);
+        metaInput.addEventListener('input', handleDataEdit);
+
+        // Clicking empty space in cubby focuses mainInput
+        cellEl.addEventListener('click', (e) => {
+          if (e.target === cellEl || e.target === topBar || e.target === coordBadge) {
+            mainInput.focus();
+          }
+        });
+
+        // Fast Tab & Spatial Alt+Arrow Navigation
+        mainInput.addEventListener('keydown', (e) => handleCubbyKeyNav(e, drawer, r, c, 'main'));
+        metaInput.addEventListener('keydown', (e) => handleCubbyKeyNav(e, drawer, r, c, 'meta'));
+
+        cellEl.appendChild(topBar);
+        cellEl.appendChild(mainInput);
+        cellEl.appendChild(metaInput);
+
+        return cellEl;
+      }
+
+      // Smooth Tab / Shift+Tab & 2D Spatial Keyboard Navigation
+      function handleCubbyKeyNav(e, drawer, r, c, fieldType) {
+        const total = drawer.rows * drawer.cols;
+        const linearIdx = r * drawer.cols + c;
+
+        // Fast Tab: Cubby-to-Cubby direct jump
+        if (e.key === 'Tab' && state.fastTab) {
+          const nextIdx = e.shiftKey ? linearIdx - 1 : linearIdx + 1;
+          if (nextIdx >= 0 && nextIdx < total) {
+            e.preventDefault();
+            const nr = Math.floor(nextIdx / drawer.cols);
+            const nc = nextIdx % drawer.cols;
+            focusCubbyInput(nr, nc, fieldType);
+          }
+          return;
+        }
+
+        // Spatial 2D Navigation with Alt + Arrow Keys
+        if (e.altKey && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+          e.preventDefault();
+          let nr = r;
+          let nc = c;
+          if (e.key === 'ArrowUp') nr = Math.max(0, r - 1);
+          if (e.key === 'ArrowDown') nr = Math.min(drawer.rows - 1, r + 1);
+          if (e.key === 'ArrowLeft') nc = Math.max(0, c - 1);
+          if (e.key === 'ArrowRight') nc = Math.min(drawer.cols - 1, c + 1);
+          focusCubbyInput(nr, nc, fieldType);
+        }
+      }
+
+      function focusCubbyInput(r, c, fieldType = 'main') {
+        const selector = fieldType === 'meta' ? '.cubby-meta-input' : '.cubby-main-input';
+        const targetCell = document.querySelector(`[data-row="${r}"][data-col="${c}"]`);
+        if (!targetCell) return;
+        const input = targetCell.querySelector(selector);
+        if (input) {
+          input.focus();
+          input.select();
+        }
+      }
+
+      // ----------------------------------------------------------------------
+      // GLOBAL INSTANT SEARCH ACROSS ALL DRAWERS & CUBBIES
+      // ----------------------------------------------------------------------
+      function doesCellMatchQuery(drawer, r, c, qLower) {
+        if (!qLower) return false;
+        const cell = drawer.cells[r][c];
+        const coord = getCoordLabel(r, c).toLowerCase();
+        const colorLabel = (COLOR_MAP[cell.color]?.label || '').toLowerCase();
+        return (
+          coord.includes(qLower) ||
+          (cell.label && cell.label.toLowerCase().includes(qLower)) ||
+          (cell.meta && cell.meta.toLowerCase().includes(qLower)) ||
+          (cell.color !== 'none' && colorLabel.includes(qLower))
+        );
+      }
+
+      function applySearchHighlightsToActiveGrid() {
+        const drawer = getActiveDrawer();
+        if (!drawer) return;
+        const qLower = searchQuery.trim().toLowerCase();
+        const cells = document.querySelectorAll('#drawer-stage [data-row][data-col]');
+
+        cells.forEach(cellEl => {
+          const r = parseInt(cellEl.dataset.row, 10);
+          const c = parseInt(cellEl.dataset.col, 10);
+          cellEl.classList.remove('cubby-search-match', 'cubby-search-dim');
+          if (!qLower) return;
+
+          if (doesCellMatchQuery(drawer, r, c, qLower)) {
+            cellEl.classList.add('cubby-search-match');
+          } else {
+            cellEl.classList.add('cubby-search-dim');
+          }
+        });
+      }
+
+      function renderGlobalSearchDropdown() {
+        const dropdown = document.getElementById('search-results-dropdown');
+        const clearBtn = document.getElementById('clear-search-btn');
+        const qLower = searchQuery.trim().toLowerCase();
+
+        clearBtn.classList.toggle('hidden', !qLower);
+
+        if (!qLower) {
+          dropdown.classList.add('hidden');
+          dropdown.innerHTML = '';
+          applySearchHighlightsToActiveGrid();
+          return;
+        }
+
+        const matches = [];
+        state.drawers.forEach(drawer => {
+          for (let r = 0; r < drawer.rows; r++) {
+            for (let c = 0; c < drawer.cols; c++) {
+              if (doesCellMatchQuery(drawer, r, c, qLower)) {
+                // Only list non-empty cubbies or exact coordinate queries in dropdown
+                const cell = drawer.cells[r][c];
+                const coord = getCoordLabel(r, c);
+                if (isCellFilled(cell) || coord.toLowerCase() === qLower) {
+                  matches.push({ drawer, r, c, coord, cell });
+                }
+              }
+            }
+          }
+        });
+
+        dropdown.innerHTML = '';
+        if (matches.length === 0) {
+          dropdown.innerHTML = `
+            <div class="px-4 py-4 text-center text-xs text-slate-400">
+              No labeled cubbies matching <strong class="text-white">"${escapeHtml(searchQuery)}"</strong> across ${state.drawers.length} ${state.drawers.length === 1 ? 'drawer' : 'drawers'}.
+            </div>
+          `;
+        } else {
+          const header = document.createElement('div');
+          header.className = 'px-3.5 py-2 bg-slate-950/70 text-[11px] font-semibold text-slate-400 flex items-center justify-between';
+          header.innerHTML = `<span>Found ${matches.length} ${matches.length === 1 ? 'cubby' : 'cubbies'}</span><span>Click to jump</span>`;
+          dropdown.appendChild(header);
+
+          matches.slice(0, 40).forEach(m => {
+            const isCurrentDrawer = m.drawer.id === state.activeDrawerId;
+            const colorObj = COLOR_MAP[m.cell.color] || COLOR_MAP.none;
+            const rowBtn = document.createElement('button');
+            rowBtn.type = 'button';
+            rowBtn.className = 'w-full px-3.5 py-2.5 text-left hover:bg-slate-800/90 transition flex items-center justify-between gap-3 cursor-pointer';
+            rowBtn.innerHTML = `
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700">${m.coord}</span>
+                  ${m.cell.color !== 'none' ? `<span class="w-2 h-2 rounded-full ${colorObj.dotClass}"></span>` : ''}
+                  <span class="text-sm font-semibold text-white truncate">${escapeHtml(m.cell.label || '(Empty cubby)')}</span>
+                </div>
+                ${m.cell.meta ? `<p class="text-[11px] font-mono text-slate-400 truncate mt-0.5 pl-8">${escapeHtml(m.cell.meta)}</p>` : ''}
+              </div>
+              <span class="shrink-0 px-2 py-0.5 rounded-md text-[11px] font-medium ${
+                isCurrentDrawer ? 'bg-sky-500/15 text-sky-300' : 'bg-slate-800 text-slate-300'
+              }">
+                ${escapeHtml(m.drawer.name)}
+              </span>
+            `;
+
+            rowBtn.addEventListener('click', () => {
+              dropdown.classList.add('hidden');
+              if (state.activeDrawerId !== m.drawer.id) {
+                state.activeDrawerId = m.drawer.id;
+                saveToLocalStorage();
+                renderAll();
+              }
+              // Scroll to and pulse target cubby
+              requestAnimationFrame(() => {
+                const targetEl = document.querySelector(`#drawer-stage [data-row="${m.r}"][data-col="${m.c}"]`);
+                if (targetEl) {
+                  targetEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+                  targetEl.classList.remove('cubby-pulse-target');
+                  void targetEl.offsetWidth; // trigger reflow
+                  targetEl.classList.add('cubby-pulse-target');
+                  focusCubbyInput(m.r, m.c, 'main');
+                  setTimeout(() => targetEl.classList.remove('cubby-pulse-target'), 2400);
+                }
+              });
+            });
+
+            dropdown.appendChild(rowBtn);
+          });
+        }
+
+        dropdown.classList.remove('hidden');
+        applySearchHighlightsToActiveGrid();
+      }
+
+      // ----------------------------------------------------------------------
+      // PRINTABLE MARKUP BUILDER (SHARED BY DIRECT PRINT & EXPORTED .HTML)
+      // Strictly fits 1 physical drawer per printed sheet without overflow
+      // ----------------------------------------------------------------------
+      function buildPrintableSheetHTML(drawer, sheetIndex, isLastVisible) {
+        const isLatchLeft = drawer.orientation === 'latch-left';
+        const filled = countFilledCells(drawer);
+        const total = drawer.rows * drawer.cols;
+
+        let cellsHtml = '';
+        for (let r = 0; r < drawer.rows; r++) {
+          for (let c = 0; c < drawer.cols; c++) {
+            const cell = drawer.cells[r][c];
+            const coord = getCoordLabel(r, c);
+            const colorObj = COLOR_MAP[cell.color] || COLOR_MAP.none;
+            const topStrip = cell.color !== 'none'
+              ? `border-top: 3.5pt solid ${colorObj.printBorder};`
+              : 'border-top: 1pt solid transparent;';
+            const formattedLabel = escapeHtml(cell.label || '').replace(/\n/g, '<br>');
+            const formattedMeta = escapeHtml(cell.meta || '');
+
+            cellsHtml += `
+              <div class="p-cell" style="${topStrip}">
+                <div class="p-cell-top">
+                  <span class="p-coord">${coord}</span>
+                  ${cell.color !== 'none' ? `<span class="p-color-tag">${colorObj.label.toUpperCase()}</span>` : ''}
+                </div>
+                <div class="p-label">${formattedLabel}</div>
+                ${formattedMeta ? `<div class="p-meta">${formattedMeta}</div>` : '<div class="p-meta-empty"></div>'}
+              </div>
+            `;
+          }
+        }
+
+        const gridStyle = `grid-template-columns: repeat(${drawer.cols}, minmax(0, 1fr)); grid-template-rows: repeat(${drawer.rows}, minmax(0, 1fr));`;
+
+        const diagramHtml = isLatchLeft
+          ? `
+            <div class="p-diagram-row">
+              <div class="p-edge-v p-edge-latch"><span>&#9668; LATCH SIDE (CENTER)</span></div>
+              <div class="p-grid" style="${gridStyle}">${cellsHtml}</div>
+              <div class="p-edge-v p-edge-hinge"><span>PIANO HINGE SIDE &#9658;</span></div>
+            </div>
+          `
+          : `
+            <div class="p-diagram-col">
+              <div class="p-edge-h p-edge-hinge"><span>&#9650; PIANO HINGE SIDE (TOP) &#9650;</span></div>
+              <div class="p-grid" style="${gridStyle}">${cellsHtml}</div>
+              <div class="p-edge-h p-edge-latch"><span>&#9660; LATCH SIDE (BOTTOM CENTER) &#9660;</span></div>
+            </div>
+          `;
+
+        return `
+          <section class="print-sheet direct-print-sheet ${isLastVisible ? '' : 'has-page-break'}" data-sheet-index="${sheetIndex}" data-drawer-id="${escapeHtml(drawer.id)}">
+            <header class="p-header">
+              <div class="p-title-wrap">
+                <h1 class="p-title">${escapeHtml(drawer.name)}</h1>
+                ${drawer.subtitle ? `<p class="p-subtitle">${escapeHtml(drawer.subtitle)}</p>` : ''}
+              </div>
+              <div class="p-meta-summary">
+                <div class="p-summary-main">${drawer.cols}&times;${drawer.rows} Drawer Insert &bull; ${filled}/${total} Labeled</div>
+                <div class="p-summary-sub">${isLatchLeft ? 'Latch Left / Hinge Right' : 'Latch Bottom / Hinge Top'}</div>
+              </div>
+            </header>
+            ${diagramHtml}
+          </section>
+        `;
+      }
+
+      function getSharedPrintDiagramCSS() {
+        return `
+          .p-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            border-bottom: 2pt solid #0f172a;
+            padding-bottom: 5px;
+            margin-bottom: 6px;
+            flex: 0 0 auto;
+          }
+          .p-title-wrap { min-width: 0; }
+          .p-title {
+            margin: 0;
+            font-size: 16pt;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.15;
+          }
+          .p-subtitle {
+            margin: 2px 0 0 0;
+            font-size: 9.5pt;
+            font-weight: 500;
+            color: #334155;
+          }
+          .p-meta-summary {
+            text-align: right;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            flex-shrink: 0;
+          }
+          .p-summary-main {
+            font-size: 8.5pt;
+            font-weight: 700;
+            color: #0f172a;
+          }
+          .p-summary-sub {
+            font-size: 7.5pt;
+            color: #475569;
+          }
+          .p-diagram-row {
+            flex: 1 1 0%;
+            min-height: 0;
+            display: flex;
+            align-items: stretch;
+            gap: 5px;
+          }
+          .p-diagram-col {
+            flex: 1 1 0%;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+          }
+          .p-edge-v {
+            width: 18px;
+            border: 1pt solid #475569;
+            border-radius: 4px;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+          }
+          .p-edge-v span {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 7.5pt;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #0f172a;
+            white-space: nowrap;
+          }
+          .p-edge-v.p-edge-hinge span {
+            transform: none;
+            color: #334155;
+          }
+          .p-edge-h {
+            height: 18px;
+            border: 1pt solid #475569;
+            border-radius: 4px;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+          }
+          .p-edge-h span {
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 7.5pt;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #0f172a;
+          }
+          .p-grid {
+            flex: 1 1 0%;
+            min-height: 0;
+            min-width: 0;
+            display: grid;
+            border: 1.8pt solid #0f172a;
+            background: #0f172a;
+            gap: 1pt;
+          }
+          .p-cell {
+            background: #ffffff;
+            padding: 3px 4px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 0;
+            min-width: 0;
+            overflow: hidden;
+          }
+          .p-cell-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 3px;
+            flex-shrink: 0;
+          }
+          .p-coord {
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 7pt;
+            font-weight: 700;
+            color: #334155;
+            background: #f1f5f9;
+            border: 0.5pt solid #cbd5e1;
+            padding: 0px 3px;
+            border-radius: 2px;
+          }
+          .p-color-tag {
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 6pt;
+            font-weight: 700;
+            color: #475569;
+          }
+          .p-label {
+            flex: 1 1 auto;
+            display: flex;
+            align-items: center;
+            font-size: calc(9.5pt * var(--sheet-font-scale, 1));
+            font-weight: 700;
+            color: #000000;
+            line-height: 1.18;
+            word-break: break-word;
+            overflow: hidden;
+            margin: 2px 0;
+          }
+          .p-meta {
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: calc(7.2pt * var(--sheet-font-scale, 1));
+            font-weight: 600;
+            color: #334155;
+            border-top: 0.5pt solid #e2e8f0;
+            padding-top: 1.5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex-shrink: 0;
+          }
+          .p-meta-empty {
+            height: 2px;
+            flex-shrink: 0;
+          }
+        `;
+      }
+
+      // ----------------------------------------------------------------------
+      // DIRECT IN-APP PRINTING (Current Drawer or All Drawers)
+      // ----------------------------------------------------------------------
+      function triggerDirectPrint(mode = 'current') {
+        const container = document.getElementById('print-container');
+        if (!container) return;
+
+        const targetDrawers = mode === 'all' ? state.drawers : [getActiveDrawer()].filter(Boolean);
+        if (targetDrawers.length === 0) return;
+
+        const sheetsHtml = targetDrawers
+          .map((d, idx) => buildPrintableSheetHTML(d, idx, idx === targetDrawers.length - 1))
+          .join('\n');
+
+        container.innerHTML = `<style>${getSharedPrintDiagramCSS()}</style>${sheetsHtml}`;
+        document.getElementById('print-dropdown-menu').classList.add('hidden');
+
+        // Give browser a layout frame before opening print dialog
+        requestAnimationFrame(() => {
+          window.print();
+        });
+      }
+
+      // ----------------------------------------------------------------------
+      // EXPORT STANDALONE PRINTABLE + RELOADABLE .HTML FILE
+      // ----------------------------------------------------------------------
+      function exportStandalonePrintableHTML() {
+        const exportTimestamp = new Date().toISOString();
+        const exportPayload = {
+          app: APP_SIGNATURE,
+          version: SCHEMA_VERSION,
+          exportedAt: exportTimestamp,
+          activeDrawerId: state.activeDrawerId,
+          viewMode: state.viewMode,
+          fastTab: state.fastTab,
+          drawers: state.drawers
+        };
+
+        const escapedJson = safeJsonForHtmlScript(exportPayload);
+        const closeScript = '<' + '/script>';
+
+        const sheetsMarkup = state.drawers
+          .map((d, idx) => buildPrintableSheetHTML(d, idx, idx === state.drawers.length - 1))
+          .join('\n');
+
+        const checkboxesMarkup = state.drawers
+          .map((d, idx) => {
+            const filled = countFilledCells(d);
+            const total = d.rows * d.cols;
+            return `
+              <label class="drawer-check-pill">
+                <input type="checkbox" class="sheet-toggle-cb" data-idx="${idx}" checked />
+                <span>${escapeHtml(d.name)} <small>(${filled}/${total})</small></span>
+              </label>
+            `;
+          })
+          .join('\n');
+
+        const standaloneHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drawer Labels Insert Sheet (${state.drawers.length} ${state.drawers.length === 1 ? 'Drawer' : 'Drawers'})</title>
+  <style>
+    :root { --sheet-font-scale: 1; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #e2e8f0;
+      color: #0f172a;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Non-printing Top Control Bar */
+    .no-print-toolbar {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+      border-bottom: 1px solid #334155;
+    }
+    .toolbar-inner {
+      max-width: 1050px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .toolbar-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .toolbar-brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .toolbar-brand p {
+      margin: 2px 0 0 0;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .font-size-group {
+      display: inline-flex;
+      align-items: center;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .font-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .font-btn.active {
+      background: #38bdf8;
+      color: #0f172a;
+    }
+    .print-cta-btn {
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .print-cta-btn:hover { background: #7dd3fc; }
+
+    .drawer-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid #1e293b;
+    }
+    .filter-link-btn {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .filter-link-btn:hover { background: #334155; color: #fff; }
+    .drawer-check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: #e2e8f0;
+      cursor: pointer;
+      user-select: none;
+    }
+    .drawer-check-pill small { color: #94a3b8; font-family: monospace; }
+
+    /* Screen Preview Container */
+    .sheets-preview-wrap {
+      max-width: 860px;
+      margin: 24px auto 48px auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .print-sheet {
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+      padding: 22px;
+      height: 980px;
+      display: flex;
+      flex-direction: column;
+    }
+    .print-sheet.hidden-sheet {
+      display: none !important;
+    }
+
+    ${getSharedPrintDiagramCSS()}
+
+    @media print {
+      @page { margin: 0.3in; }
+      body { background: #ffffff !important; }
+      .no-print-toolbar { display: none !important; }
+      .sheets-preview-wrap {
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      .print-sheet {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: 95vh !important;
+        max-height: 95vh !important;
+        overflow: hidden !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .print-sheet.has-page-break {
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- EMBEDDED ROUND-TRIP STATE DATA (Reload this .html file into CubbyMap Editor anytime!) -->
+  <script id="drawer-organizer-data" type="application/json">
+${escapedJson}
+  ${closeScript}
+
+  <!-- Non-Printing Toolbar -->
+  <div class="no-print-toolbar">
+    <div class="toolbar-inner">
+      <div class="toolbar-top">
+        <div class="toolbar-brand">
+          <h1>Drawer Insert Print Sheets (${state.drawers.length} ${state.drawers.length === 1 ? 'Drawer' : 'Drawers'})</h1>
+          <p>Round-Trip File: Load this exact <code>.html</code> file back into the Drawer Organizer editor anytime to update cubbies.</p>
+        </div>
+        <div class="toolbar-actions">
+          <div class="font-size-group" role="group" aria-label="Text Size">
+            <button type="button" class="font-btn" data-scale="0.85">Small</button>
+            <button type="button" class="font-btn active" data-scale="1">Medium</button>
+            <button type="button" class="font-btn" data-scale="1.18">Large</button>
+            <button type="button" class="font-btn" data-scale="1.35">XL</button>
+          </div>
+          <button type="button" class="print-cta-btn" id="trigger-print-btn">Print Selected Sheets</button>
+        </div>
+      </div>
+      <div class="drawer-filter-bar">
+        <span style="font-size:11px;color:#94a3b8;font-weight:600;margin-right:4px;">Include Drawers:</span>
+        <button type="button" class="filter-link-btn" id="select-all-btn">All</button>
+        <button type="button" class="filter-link-btn" id="select-none-btn">None</button>
+        ${checkboxesMarkup}
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable Drawer Sheets -->
+  <main class="sheets-preview-wrap" id="sheets-container">
+    ${sheetsMarkup}
+  </main>
+
+  <script>
+    (function() {
+      var cbs = Array.prototype.slice.call(document.querySelectorAll('.sheet-toggle-cb'));
+      var sheets = Array.prototype.slice.call(document.querySelectorAll('.print-sheet'));
+
+      function syncVisibilityAndBreaks() {
+        var visibleSheets = [];
+        cbs.forEach(function(cb, i) {
+          var sheet = sheets[i];
+          if (!sheet) return;
+          if (cb.checked) {
+            sheet.classList.remove('hidden-sheet');
+            visibleSheets.push(sheet);
+          } else {
+            sheet.classList.add('hidden-sheet');
+            sheet.classList.remove('has-page-break');
+          }
+        });
+        visibleSheets.forEach(function(s, idx) {
+          if (idx < visibleSheets.length - 1) s.classList.add('has-page-break');
+          else s.classList.remove('has-page-break');
+        });
+      }
+
+      cbs.forEach(function(cb) { cb.addEventListener('change', syncVisibilityAndBreaks); });
+
+      document.getElementById('select-all-btn').addEventListener('click', function() {
+        cbs.forEach(function(cb) { cb.checked = true; });
+        syncVisibilityAndBreaks();
+      });
+
+      document.getElementById('select-none-btn').addEventListener('click', function() {
+        cbs.forEach(function(cb) { cb.checked = false; });
+        syncVisibilityAndBreaks();
+      });
+
+      var fontBtns = Array.prototype.slice.call(document.querySelectorAll('.font-btn'));
+      fontBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          fontBtns.forEach(function(b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          document.documentElement.style.setProperty('--sheet-font-scale', btn.getAttribute('data-scale'));
+        });
+      });
+
+      document.getElementById('trigger-print-btn').addEventListener('click', function() {
+        window.print();
+      });
+    })();
+  ${closeScript}
+</body>
+</html>`;
+
+        downloadTextFile(standaloneHtml, 'drawer-labels.html', 'text/html;charset=utf-8');
+        const totalLabeled = state.drawers.reduce((s, d) => s + countFilledCells(d), 0);
+        showToast(`Exported drawer-labels.html (${state.drawers.length} drawers, ${totalLabeled} labeled cubbies)`, 'success');
+      }
+
+      function exportRawJSONBackup() {
+        const payload = {
+          app: APP_SIGNATURE,
+          version: SCHEMA_VERSION,
+          exportedAt: new Date().toISOString(),
+          activeDrawerId: state.activeDrawerId,
+          drawers: state.drawers
+        };
+        downloadTextFile(JSON.stringify(payload, null, 2), 'drawer-labels-backup.json', 'application/json;charset=utf-8');
+        showToast('Downloaded JSON backup (drawer-labels-backup.json)', 'info');
+      }
+
+      function downloadTextFile(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // ----------------------------------------------------------------------
+      // ROUND-TRIP FILE LOADER (.HTML PRINT FILE OR .JSON FILE)
+      // ----------------------------------------------------------------------
+      async function importDrawerFile(file) {
+        if (!file) return;
+        try {
+          const text = await file.text();
+          let parsedData = null;
+          const trimmed = text.trim();
+
+          if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+            const rawJson = JSON.parse(trimmed);
+            parsedData = Array.isArray(rawJson) ? { drawers: rawJson } : rawJson;
+          } else {
+            // Parse exported standalone .html file via DOMParser
+            const doc = new DOMParser().parseFromString(text, 'text/html');
+            const scriptNode = doc.getElementById('drawer-organizer-data');
+            if (!scriptNode || !scriptNode.textContent.trim()) {
+              showToast(`Could not find embedded drawer data inside "${file.name}". Please load an exported drawer-labels.html or .json file.`, 'error');
+              return;
+            }
+            parsedData = JSON.parse(scriptNode.textContent);
+          }
+
+          if (!parsedData || !Array.isArray(parsedData.drawers) || parsedData.drawers.length === 0) {
+            showToast(`"${file.name}" does not contain valid drawer definitions.`, 'error');
+            return;
+          }
+
+          const normalizedDrawers = parsedData.drawers.map((d, idx) => normalizeDrawer(d, idx));
+          state.drawers = normalizedDrawers;
+          const hasSavedActive = normalizedDrawers.some(d => d.id === parsedData.activeDrawerId);
+          state.activeDrawerId = hasSavedActive ? parsedData.activeDrawerId : normalizedDrawers[0].id;
+
+          saveToLocalStorage(true);
+          renderAll();
+
+          const totalLabeled = state.drawers.reduce((sum, d) => sum + countFilledCells(d), 0);
+          showToast(`Loaded ${state.drawers.length} ${state.drawers.length === 1 ? 'drawer' : 'drawers'} with ${totalLabeled} labeled cubbies from "${file.name}"`, 'success');
+        } catch (err) {
+          console.error('File import error:', err);
+          showToast(`Failed to load "${file.name}". Ensure it is a valid exported .html or .json file.`, 'error');
+        }
+      }
+
+      // ----------------------------------------------------------------------
+      // MOBILE SIDEBAR HELPERS
+      // ----------------------------------------------------------------------
+      function openMobileSidebar() {
+        document.getElementById('drawer-sidebar').classList.remove('-translate-x-full');
+        document.getElementById('sidebar-backdrop').classList.remove('hidden');
+      }
+
+      function closeMobileSidebar() {
+        document.getElementById('drawer-sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebar-backdrop').classList.add('hidden');
+      }
+
+      // ----------------------------------------------------------------------
+      // MASTER RENDER ORCHESTRATOR
+      // ----------------------------------------------------------------------
+      function renderAll() {
+        renderSidebar();
+        renderToolbarState();
+        renderDrawerStage();
+      }
+
+      // ----------------------------------------------------------------------
+      // EVENT LISTENERS INITIALIZATION
+      // ----------------------------------------------------------------------
+      function bindEvents() {
+        // Mobile sidebar
+        document.getElementById('mobile-sidebar-btn').addEventListener('click', openMobileSidebar);
+        document.getElementById('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
+
+        // Modal controls
+        document.getElementById('modal-cancel-btn').addEventListener('click', closeConfirmModal);
+        document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+          if (e.target.id === 'modal-backdrop') closeConfirmModal();
+        });
+        document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+          const cb = modalConfirmCallback;
+          closeConfirmModal();
+          if (typeof cb === 'function') cb();
+        });
+
+        // Add Drawer
+        document.getElementById('add-drawer-btn').addEventListener('click', addNewDrawer);
+
+        // Active Drawer Name & Subtitle live updates
+        document.getElementById('active-drawer-name').addEventListener('input', (e) => {
+          const drawer = getActiveDrawer();
+          if (!drawer) return;
+          drawer.name = e.target.value;
+          const sideTitle = document.querySelector(`[data-drawer-title="${drawer.id}"]`);
+          if (sideTitle) sideTitle.textContent = drawer.name || 'Untitled Drawer';
+          saveToLocalStorage();
+        });
+
+        document.getElementById('active-drawer-subtitle').addEventListener('input', (e) => {
+          const drawer = getActiveDrawer();
+          if (!drawer) return;
+          drawer.subtitle = e.target.value;
+          const sideSub = document.querySelector(`[data-drawer-sub="${drawer.id}"]`);
+          if (sideSub) {
+            sideSub.innerHTML = drawer.subtitle
+              ? escapeHtml(drawer.subtitle)
+              : '<span class="italic text-slate-500">No location subtitle</span>';
+          }
+          saveToLocalStorage();
+        });
+
+        // View Mode Switcher
+        document.getElementById('view-mode-drawer-btn').addEventListener('click', () => {
+          if (state.viewMode !== 'drawer') {
+            state.viewMode = 'drawer';
+            saveToLocalStorage();
+            renderToolbarState();
+            renderDrawerStage();
+          }
+        });
+
+        document.getElementById('view-mode-sheet-btn').addEventListener('click', () => {
+          if (state.viewMode !== 'sheet') {
+            state.viewMode = 'sheet';
+            saveToLocalStorage();
+            renderToolbarState();
+            renderDrawerStage();
+          }
+        });
+
+        // Physical 90° Rotation
+        document.getElementById('rotate-drawer-btn').addEventListener('click', rotateActiveDrawer90);
+
+        // Fast Tab Toggle
+        document.getElementById('fast-tab-checkbox').addEventListener('change', (e) => {
+          state.fastTab = e.target.checked;
+          saveToLocalStorage();
+        });
+
+        // Grid Size Popover
+        const gridPopover = document.getElementById('grid-size-popover');
+        document.getElementById('grid-size-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          const drawer = getActiveDrawer();
+          if (drawer) {
+            document.getElementById('custom-cols-input').value = drawer.cols;
+            document.getElementById('custom-rows-input').value = drawer.rows;
+          }
+          gridPopover.classList.toggle('hidden');
+        });
+
+        document.querySelectorAll('.preset-dim-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [cols, rows] = btn.dataset.preset.split('x').map(Number);
+            document.getElementById('custom-cols-input').value = cols;
+            document.getElementById('custom-rows-input').value = rows;
+          });
+        });
+
+        document.getElementById('apply-grid-size-btn').addEventListener('click', () => {
+          const cols = document.getElementById('custom-cols-input').value;
+          const rows = document.getElementById('custom-rows-input').value;
+          requestResizeActiveDrawer(cols, rows);
+        });
+
+        // Sample Labels & Clear Drawer
+        document.getElementById('load-sample-btn').addEventListener('click', () => {
+          const drawer = getActiveDrawer();
+          if (!drawer) return;
+          const applySample = () => {
+            drawer.cells = createEmptyCells(drawer.rows, drawer.cols);
+            getWorkshopSampleEntries().forEach(item => {
+              if (item.r < drawer.rows && item.c < drawer.cols) {
+                drawer.cells[item.r][item.c] = {
+                  label: item.label,
+                  meta: item.meta,
+                  color: item.color
+                };
+              }
+            });
+            if (!drawer.subtitle) drawer.subtitle = 'Workshop Cabinet • Fasteners & Electrical';
+            saveToLocalStorage();
+            renderAll();
+            showToast(`Loaded sample workshop labels into "${drawer.name}"`, 'success');
+          };
+
+          if (countFilledCells(drawer) > 0) {
+            openConfirmModal({
+              title: 'Load Sample Labels?',
+              message: `This will replace the current labels in "${drawer.name}" with example fastener & electrical cubby labels.`,
+              confirmText: 'Load Sample',
+              confirmVariant: 'primary',
+              onConfirm: applySample
+            });
+          } else {
+            applySample();
+          }
+        });
+
+        document.getElementById('clear-drawer-btn').addEventListener('click', () => {
+          const drawer = getActiveDrawer();
+          if (!drawer) return;
+          const filled = countFilledCells(drawer);
+          if (filled === 0) {
+            showToast(`"${drawer.name}" is already empty`, 'info');
+            return;
+          }
+          openConfirmModal({
+            title: `Clear "${drawer.name}"?`,
+            message: `Remove all ${filled} cubby labels and color tags from "${drawer.name}"? Other drawers will not be affected.`,
+            confirmText: 'Clear Labels',
+            confirmVariant: 'danger',
+            onConfirm: () => {
+              drawer.cells = createEmptyCells(drawer.rows, drawer.cols);
+              saveToLocalStorage(true);
+              renderAll();
+              showToast(`Cleared all cubbies in "${drawer.name}"`, 'info');
+            }
+          });
+        });
+
+        // Reset All / New Set
+        document.getElementById('reset-all-btn').addEventListener('click', () => {
+          openConfirmModal({
+            title: 'Reset & Start New Drawer Set?',
+            message: `This will clear all ${state.drawers.length} drawer(s) from this browser and start fresh with an empty 4×8 Drawer 1. Tip: Click "Export Printable (.html)" first if you want to save your current set!`,
+            confirmText: 'Start Fresh Set',
+            confirmVariant: 'danger',
+            onConfirm: () => {
+              const emptyFirst = {
+                id: generateId('drawer'),
+                name: 'Drawer 1',
+                subtitle: '',
+                rows: 8,
+                cols: 4,
+                orientation: 'latch-left',
+                cells: createEmptyCells(8, 4)
+              };
+              state.drawers = [emptyFirst];
+              state.activeDrawerId = emptyFirst.id;
+              searchQuery = '';
+              document.getElementById('global-search-input').value = '';
+              renderGlobalSearchDropdown();
+              saveToLocalStorage(true);
+              renderAll();
+              showToast('Started a fresh empty drawer set', 'info');
+            }
+          });
+        });
+
+        // Export & Backup Buttons
+        document.getElementById('export-html-btn').addEventListener('click', exportStandalonePrintableHTML);
+        document.getElementById('export-json-btn').addEventListener('click', exportRawJSONBackup);
+
+        // Direct Print Menu
+        const printMenu = document.getElementById('print-dropdown-menu');
+        document.getElementById('direct-print-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          printMenu.classList.toggle('hidden');
+        });
+        document.getElementById('print-current-btn').addEventListener('click', () => triggerDirectPrint('current'));
+        document.getElementById('print-all-btn').addEventListener('click', () => triggerDirectPrint('all'));
+
+        // File Upload Button
+        const fileInput = document.getElementById('file-upload-input');
+        document.getElementById('load-file-btn').addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (file) importDrawerFile(file);
+          fileInput.value = ''; // Allow re-loading same filename later
+        });
+
+        // Full-Window Drag & Drop File Support
+        let dragDepth = 0;
+        const dropOverlay = document.getElementById('drop-overlay');
+
+        window.addEventListener('dragenter', (e) => {
+          if (e.dataTransfer?.types?.includes('Files')) {
+            e.preventDefault();
+            dragDepth++;
+            dropOverlay.classList.remove('hidden');
+          }
+        });
+
+        window.addEventListener('dragover', (e) => {
+          if (e.dataTransfer?.types?.includes('Files')) {
+            e.preventDefault();
+          }
+        });
+
+        window.addEventListener('dragleave', (e) => {
+          if (e.dataTransfer?.types?.includes('Files')) {
+            dragDepth = Math.max(0, dragDepth - 1);
+            if (dragDepth === 0) dropOverlay.classList.add('hidden');
+          }
+        });
+
+        window.addEventListener('drop', (e) => {
+          if (e.dataTransfer?.files?.length) {
+            e.preventDefault();
+            dragDepth = 0;
+            dropOverlay.classList.add('hidden');
+            importDrawerFile(e.dataTransfer.files[0]);
+          }
+        });
+
+        // Global Instant Search
+        const searchInput = document.getElementById('global-search-input');
+        searchInput.addEventListener('input', (e) => {
+          searchQuery = e.target.value;
+          renderGlobalSearchDropdown();
+        });
+        searchInput.addEventListener('focus', () => {
+          if (searchQuery.trim()) renderGlobalSearchDropdown();
+        });
+
+        document.getElementById('clear-search-btn').addEventListener('click', () => {
+          searchQuery = '';
+          searchInput.value = '';
+          renderGlobalSearchDropdown();
+        });
+
+        // Global Click-Outside Handler for Popovers & Menus
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest('#print-menu-wrapper')) {
+            printMenu.classList.add('hidden');
+          }
+          if (!e.target.closest('#grid-size-wrapper')) {
+            gridPopover.classList.add('hidden');
+          }
+          if (!e.target.closest('#global-search-input') && !e.target.closest('#search-results-dropdown')) {
+            document.getElementById('search-results-dropdown').classList.add('hidden');
+          }
+          if (!e.target.closest('.color-palette-popover')) {
+            document.querySelectorAll('.color-palette-popover').forEach(el => el.classList.add('hidden'));
+          }
+        });
+
+        // Global Keyboard Shortcuts ('/' or Ctrl+K for Search, Escape to close modals/popovers)
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeConfirmModal();
+            printMenu.classList.add('hidden');
+            gridPopover.classList.add('hidden');
+            document.getElementById('search-results-dropdown').classList.add('hidden');
+            document.querySelectorAll('.color-palette-popover').forEach(el => el.classList.add('hidden'));
+            return;
+          }
+
+          const tag = document.activeElement?.tagName;
+          const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
+          if ((e.key === '/' && !isTyping) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+            e.preventDefault();
+            searchInput.focus();
+            searchInput.select();
+          }
+        });
+      }
+
+      // ----------------------------------------------------------------------
+      // BOOTSTRAP ON LOAD
+      // ----------------------------------------------------------------------
+      window.addEventListener('DOMContentLoaded', () => {
+        loadFromLocalStorage();
+        bindEvents();
+        renderAll();
+      });
+
+    })();
+  </script>
+</body>
+</html>
